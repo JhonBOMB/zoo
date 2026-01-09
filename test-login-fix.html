@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试登录状态修复</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .pass { color: green; font-weight: bold; }
+        .fail { color: red; font-weight: bold; }
+        button { margin: 5px; padding: 8px 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>登录状态修复测试</h1>
+
+    <div class="test-section">
+        <h2>测试步骤：</h2>
+        <ol>
+            <li>清除所有本地存储（模拟完全退出登录）</li>
+            <li>测试 UserAuth.getCurrentUser() 是否返回 null</li>
+            <li>测试 UserAuth.isUserLoggedIn() 是否返回 false</li>
+            <li>验证主页面的 updateUserUI 逻辑</li>
+        </ol>
+    </div>
+
+    <div class="test-section">
+        <h2>测试结果：</h2>
+        <div id="testResults">点击按钮开始测试...</div>
+    </div>
+
+    <div class="test-section">
+        <button onclick="runTests()">运行测试</button>
+        <button onclick="clearStorage()">清除存储</button>
+        <button onclick="simulateLogin()">模拟登录状态</button>
+    </div>
+
+    <script src="scripts/auth.js"></script>
+    <script>
+        function runTests() {
+            const resultsDiv = document.getElementById('testResults');
+            let results = '';
+
+            // 测试1: 清除存储后的状态
+            clearStorage();
+
+            const user = window.UserAuth.getCurrentUser();
+            const isLoggedIn = window.UserAuth.isUserLoggedIn();
+
+            results += `<div>测试1 - 清除存储后状态：</div>`;
+            results += `<div>getCurrentUser(): ${user === null ? '<span class="pass">pass</span>' : '<span class="fail">fail</span>'} ${user}</div>`;
+            results += `<div>isUserLoggedIn(): ${!isLoggedIn ? '<span class="pass">pass</span>' : '<span class="fail">fail</span>'} ${isLoggedIn}</div>`;
+
+            // 测试2: 模拟登录数据
+            simulateLogin();
+
+            const user2 = window.UserAuth.getCurrentUser();
+            const isLoggedIn2 = window.UserAuth.isUserLoggedIn();
+
+            results += `<div>测试2 - 模拟登录后状态：</div>`;
+            results += `<div>getCurrentUser(): ${user2 !== null ? '<span class="pass">pass</span>' : '<span class="fail">fail</span>'} ${user2 ? '用户存在' : 'null'}</div>`;
+            results += `<div>isUserLoggedIn(): ${isLoggedIn2 ? '<span class="pass">pass</span>' : '<span class="fail">fail</span>'} ${isLoggedIn2}</div>`;
+
+            // 测试3: 验证 updateUserUI 函数
+            if (window.UserAuth.updateUserUI) {
+                try {
+                    window.UserAuth.updateUserUI();
+                    results += `<div>测试3 - updateUserUI: <span class="pass">pass</span> 函数执行成功</div>`;
+                } catch (e) {
+                    results += `<div>测试3 - updateUserUI: <span class="fail">fail</span> ${e.message}</div>`;
+                }
+            } else {
+                results += `<div>测试3 - updateUserUI: <span class="fail">fail</span> 函数不存在</div>`;
+            }
+
+            resultsDiv.innerHTML = results;
+        }
+
+        function clearStorage() {
+            const keys = [
+                'authToken', 'userId', 'userName', 'currentUser', 'userToken',
+                'userEmail', 'userPhone', 'userData', 'userOrders', 'favorites',
+                'userPreferences', 'isAdmin', 'adminToken', 'adminUser', 'adminId'
+            ];
+
+            keys.forEach(key => localStorage.removeItem(key));
+            alert('已清除所有存储数据');
+        }
+
+        function simulateLogin() {
+            const mockUser = {
+                id: 'test123',
+                username: '测试用户',
+                email: 'test@example.com',
+                isAdmin: false
+            };
+
+            localStorage.setItem('authToken', 'mock_token_123');
+            localStorage.setItem('userId', 'test123');
+            localStorage.setItem('currentUser', JSON.stringify(mockUser));
+            localStorage.setItem('userToken', 'mock_token_123');
+            localStorage.setItem('userEmail', 'test@example.com');
+            localStorage.setItem('isAdmin', 'false');
+
+            alert('已模拟登录状态');
+        }
+    </script>
+</body>
+</html>

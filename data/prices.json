@@ -1,0 +1,101 @@
+{
+  "ticketTypes": [
+    {
+      "id": "adult_basic",
+      "name": "成人票",
+      "category": "基础票",
+      "price": 15.00,
+      "description": "18岁以上成人",
+      "ageRange": "18-60岁",
+      "validFor": "动物园入园"
+    },
+    {
+      "id": "child_basic",
+      "name": "儿童票",
+      "category": "基础票",
+      "price": 7.50,
+      "description": "1.2米以上儿童",
+      "ageRange": "1.2米-1.5米",
+      "validFor": "动物园入园"
+    },
+    {
+      "id": "senior_basic",
+      "name": "老人票",
+      "category": "基础票",
+      "price": 7.50,
+      "description": "60岁以上老人",
+      "ageRange": "60岁以上",
+      "validFor": "动物园入园",
+      "note": "凭身份证入园"
+    },
+    {
+      "id": "adult_combo",
+      "name": "成人联票",
+      "category": "联票",
+      "price": 175.00,
+      "description": "含海洋馆",
+      "ageRange": "18岁以上",
+      "validFor": "动物园+海洋馆"
+    },
+    {
+      "id": "child_combo",
+      "name": "儿童联票",
+      "category": "联票",
+      "price": 87.50,
+      "description": "含海洋馆",
+      "ageRange": "1.2米-1.5米",
+      "validFor": "动物园+海洋馆"
+    },
+    {
+      "id": "student_combo",
+      "name": "学生联票",
+      "category": "联票",
+      "price": 125.00,
+      "description": "含海洋馆",
+      "ageRange": "在校学生",
+      "validFor": "动物园+海洋馆",
+      "note": "凭学生证入园"
+    }
+  ],
+  "specialRules": [
+    "海洋馆1.2米以下免票",
+    "现役军人凭证免票",
+    "残疾人凭证免票",
+    "周一闭馆（法定节假日除外）"
+  ],
+  "timeSlots": [
+    {
+      "id": "morning",
+      "name": "9:00-12:00",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "capacity": 500,
+      "remaining": 500
+    },
+    {
+      "id": "afternoon",
+      "name": "13:00-16:00",
+      "startTime": "13:00",
+      "endTime": "16:00",
+      "capacity": 500,
+      "remaining": 500
+    }
+  ],
+  "openingHours": {
+    "zoo": {
+      "summer": "7:30-18:00",
+      "winter": "7:30-17:30"
+    },
+    "oceanHall": {
+      "summer": "9:00-17:00",
+      "winter": "9:00-16:30"
+    }
+  },
+  "bookingNotes": [
+    "凭身份证入园，请携带有效证件",
+    "门票当日有效，过期作废",
+    "退票需在参观日前一天24:00前办理",
+    "每人限购5张门票",
+    "海洋馆需单独预约参观时间"
+  ]
+}

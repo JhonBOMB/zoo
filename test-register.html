@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试注册功能</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-md mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <h2 class="text-2xl font-bold mb-6 text-center">测试用户注册</h2>
+
+        <form id="testForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium mb-2">用户名</label>
+                <input type="text" id="username" value="testuser123" class="w-full p-2 border rounded" required>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-2">邮箱</label>
+                <input type="email" id="email" value="test@example.com" class="w-full p-2 border rounded" required>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-2">密码</label>
+                <input type="password" id="password" value="123456" class="w-full p-2 border rounded" required>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-2">手机号（可选）</label>
+                <input type="tel" id="phone" value="13800138000" class="w-full p-2 border rounded">
+            </div>
+            <button type="submit" class="w-full bg-blue-500 text-white py-2 px-4 rounded hover:bg-blue-600">
+                测试注册
+            </button>
+        </form>
+
+        <div id="result" class="mt-6 p-4 rounded hidden"></div>
+    </div>
+
+    <script src="scripts/auth.js"></script>
+    <script>
+        document.getElementById('testForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const userData = {
+                username: document.getElementById('username').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                phone: document.getElementById('phone').value || null
+            };
+
+            const resultDiv = document.getElementById('result');
+
+            try {
+                const result = await window.UserAuth.registerUser(userData);
+
+                if (result.success) {
+                    resultDiv.className = 'mt-6 p-4 rounded bg-green-100 text-green-700';
+                    resultDiv.innerHTML = `
+                        <h3 class="font-bold mb-2">注册成功！</h3>
+                        <p>用户名: ${result.user.username}</p>
+                        <p>邮箱: ${result.user.email}</p>
+                        <p>用户ID: ${result.user.id}</p>
+                        <p class="mt-2">正在跳转到主页...</p>
+                    `;
+
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 3000);
+                } else {
+                    resultDiv.className = 'mt-6 p-4 rounded bg-red-100 text-red-700';
+                    resultDiv.innerHTML = `
+                        <h3 class="font-bold mb-2">注册失败</h3>
+                        <p>${result.message}</p>
+                    `;
+                }
+                resultDiv.classList.remove('hidden');
+            } catch (error) {
+                resultDiv.className = 'mt-6 p-4 rounded bg-red-100 text-red-700';
+                resultDiv.innerHTML = `
+                    <h3 class="font-bold mb-2">网络错误</h3>
+                    <p>${error.message}</p>
+                `;
+                resultDiv.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

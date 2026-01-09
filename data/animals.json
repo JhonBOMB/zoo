@@ -1,0 +1,188 @@
+{
+  "animals": [
+    {
+      "id": "giant_panda_menglan",
+      "name": "大熊猫萌兰",
+      "scientificName": "Ailuropoda melanoleuca",
+      "category": "国宝级动物",
+      "tags": ["国宝", "北京名片"],
+      "habitat": "熊猫馆",
+      "habitatImage": "images/habitats/panda-habitat.jpg",
+      "description": "北京动物园的明星大熊猫，以活泼好动著称",
+      "conservationStory": "北京动物园自1955年开始饲养大熊猫，成功繁育多只幼崽。萌兰于2018年出生，是动物园的标志性动物明星。",
+      "basicInfo": {
+        "classification": "哺乳纲-食肉目-熊科",
+        "size": "成年体重80-120公斤",
+        "lifespan": "野外20年，圈养30年",
+        "habitat": "四川、陕西、甘肃的山区",
+        "diet": "主要以竹子为主食"
+      },
+      "images": [
+        "images/animals/panda-menglan-1.jpg",
+        "images/animals/panda-menglan-2.jpg"
+      ],
+      "isBeijingStar": true
+    },
+    {
+      "id": "golden_snub_nosed_monkey",
+      "name": "金丝猴",
+      "scientificName": "Rhinopithecus roxellana",
+      "category": "国宝级动物",
+      "tags": ["国宝", "本土"],
+      "habitat": "金丝猴馆",
+      "habitatImage": "images/habitats/monkey-habitat.jpg",
+      "description": "中国特有的珍稀灵长类动物，以金黄色毛发著称",
+      "conservationStory": "北京动物园是首批成功繁育金丝猴的动物园之一，为金丝猴保护做出重要贡献。",
+      "basicInfo": {
+        "classification": "哺乳纲-灵长目-猴科",
+        "size": "成年体重15-40公斤",
+        "lifespan": "20-25年",
+        "habitat": "温带山地森林",
+        "diet": "树叶、嫩芽、地衣"
+      },
+      "images": [
+        "images/animals/golden-monkey-1.jpg",
+        "images/animals/golden-monkey-2.jpg"
+      ],
+      "isBeijingStar": false
+    },
+    {
+      "id": "crested_ibis",
+      "name": "朱鹮",
+      "scientificName": "Nipponia nippon",
+      "category": "国宝级动物",
+      "tags": ["国宝", "本土"],
+      "habitat": "鸟类区",
+      "habitatImage": "images/habitats/bird-habitat.jpg",
+      "description": "东亚特有鸟类，曾一度濒临灭绝",
+      "conservationStory": "北京动物园参与朱鹮人工繁育计划，成功孵化多只幼鸟，为这一珍稀物种的恢复做出贡献。",
+      "basicInfo": {
+        "classification": "鸟纲-鹳形目-鹮科",
+        "size": "体重1.4-1.9公斤，翼展1.5米",
+        "lifespan": "20-30年",
+        "habitat": "湿地、稻田、树林",
+        "diet": "昆虫、小鱼、甲壳类"
+      },
+      "images": [
+        "images/animals/ibis-1.jpg",
+        "images/animals/ibis-2.jpg"
+      ],
+      "isBeijingStar": false
+    },
+    {
+      "id": "siberian_tiger",
+      "name": "东北虎",
+      "scientificName": "Panthera tigris altaica",
+      "category": "本土珍稀物种",
+      "tags": ["本土", "食肉"],
+      "habitat": "狮虎山",
+      "habitatImage": "images/habitats/tiger-habitat.jpg",
+      "description": "世界最大的猫科动物，中国一级保护动物",
+      "conservationStory": "北京动物园的东北虎繁育项目成功繁育了多只健康的幼虎，为这一濒危物种的保护贡献力量。",
+      "basicInfo": {
+        "classification": "哺乳纲-食肉目-猫科",
+        "size": "成年体重180-300公斤",
+        "lifespan": "15-20年",
+        "habitat": "森林、草原",
+        "diet": "大型哺乳动物"
+      },
+      "images": [
+        "images/animals/tiger-1.jpg",
+        "images/animals/tiger-2.jpg"
+      ],
+      "isBeijingStar": false
+    },
+    {
+      "id": "asian_elephant",
+      "name": "亚洲象",
+      "scientificName": "Elephas maximus",
+      "category": "本土珍稀物种",
+      "tags": ["本土", "食草"],
+      "habitat": "大象馆",
+      "habitatImage": "images/habitats/elephant-habitat.jpg",
+      "description": "亚洲最大的陆地动物",
+      "conservationStory": "北京动物园的亚洲象群是园内最受欢迎的景点之一，园方为它们提供了宽敞的生活环境。",
+      "basicInfo": {
+        "classification": "哺乳纲-长鼻目-象科",
+        "size": "体重3-5吨，肩高2-3米",
+        "lifespan": "60-70年",
+        "habitat": "热带雨林、草原",
+        "diet": "草、树叶、树皮、果实"
+      },
+      "images": [
+        "images/animals/elephant-1.jpg",
+        "images/animals/elephant-2.jpg"
+      ],
+      "isBeijingStar": false
+    },
+    {
+      "id": "california_sea_lion",
+      "name": "加州海狮",
+      "scientificName": "Zalophus californianus",
+      "category": "海洋馆专属",
+      "tags": ["海洋馆", "明星表演"],
+      "habitat": "海洋馆",
+      "habitatImage": "images/habitats/ocean-habitat.jpg",
+      "description": "聪明活泼的海洋哺乳动物",
+      "conservationStory": "北京动物园海洋馆的海狮表演深受游客喜爱，同时也是海洋保护教育的重要载体。",
+      "basicInfo": {
+        "classification": "哺乳纲-鳍足目-海狮科",
+        "size": "雄性体重250-400公斤",
+        "lifespan": "20-30年",
+        "habitat": "太平洋沿岸海域",
+        "diet": "鱼类、乌贼、贝类"
+      },
+      "images": [
+        "images/animals/sea-lion-1.jpg",
+        "images/animals/sea-lion-2.jpg"
+      ],
+      "isBeijingStar": false
+    },
+    {
+      "id": "giant_panda_yinghua",
+      "name": "大熊猫瑛华",
+      "scientificName": "Ailuropoda melanoleuca",
+      "category": "国宝级动物",
+      "tags": ["国宝"],
+      "habitat": "熊猫馆",
+      "habitatImage": "images/habitats/panda-habitat.jpg",
+      "description": "温柔可亲的大熊猫妈妈",
+      "conservationStory": "瑛华是一只经验丰富的熊猫妈妈，多次成功繁殖，为大熊猫保护事业做出贡献。",
+      "basicInfo": {
+        "classification": "哺乳纲-食肉目-熊科",
+        "size": "成年体重80-120公斤",
+        "lifespan": "野外20年，圈养30年",
+        "habitat": "四川、陕西、甘肃的山区",
+        "diet": "主要以竹子为主食"
+      },
+      "images": [
+        "images/animals/panda-yinghua-1.jpg",
+        "images/animals/panda-yinghua-2.jpg"
+      ],
+      "isBeijingStar": false
+    },
+    {
+      "id": "red_crowned_crane",
+      "name": "丹顶鹤",
+      "scientificName": "Grus japonensis",
+      "category": "本土珍稀物种",
+      "tags": ["本土", "吉祥象征"],
+      "habitat": "鸟类区",
+      "habitatImage": "images/habitats/crane-habitat.jpg",
+      "description": "东亚文化中的吉祥鸟类",
+      "conservationStory": "丹顶鹤在中国文化中象征着长寿和吉祥，北京动物园成功繁育多只丹顶鹤。",
+      "basicInfo": {
+        "classification": "鸟纲-鹤形目-鹤科",
+        "size": "身高1.2-1.5米，翼展2.2-2.5米",
+        "lifespan": "30-40年",
+        "habitat": "湿地、草原、农田",
+        "diet": "鱼、昆虫、植物种子"
+      },
+      "images": [
+        "images/animals/crane-1.jpg",
+        "images/animals/crane-2.jpg"
+      ],
+      "isBeijingStar": false
+    }
+  ]
+}

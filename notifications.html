@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>园区通知 - 北京动物园</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles/main.css">
+    <style>
+        /* 自定义动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 30px rgba(239, 68, 68, 0.5);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .notification-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .notification-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .filter-tab {
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .filter-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .filter-tab:hover::before {
+            left: 100%;
+        }
+
+        .filter-tab.active {
+            background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%);
+        }
+
+        .urgent-badge {
+            animation: pulse-glow 2s infinite;
+        }
+
+        /* 加载骨架屏 */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* 渐变背景 */
+        .gradient-bg {
+            background: linear-gradient(135deg, #F5F5F0 0%, #E8F5E9 100%);
+        }
+
+        /* 图标脉冲 */
+        @keyframes icon-pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .icon-pulse {
+            animation: icon-pulse 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 to-green-50" style="font-family: 'Noto Sans SC', sans-serif;">
+    <!-- Navigation Header -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 h-16 bg-white/95 backdrop-blur-md shadow-lg z-50">
+        <div class="container mx-auto px-4 h-full flex items-center justify-between">
+            <!-- ... 导航栏内容保持不变 ... -->
+            <div class="flex items-center space-x-8">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 flex items-center justify-center">
+                        <svg viewBox="0 0 40 40" class="w-8 h-8">
+                            <rect x="2" y="8" width="36" height="24" fill="none" stroke="#2E7D32" stroke-width="2" />
+                            <rect x="8" y="2" width="24" height="6" fill="none" stroke="#2E7D32" stroke-width="2" />
+                            <path d="M10 15 L30 15" stroke="#2E7D32" stroke-width="1" />
+                            <path d="M10 20 L30 20" stroke="#2E7D32" stroke-width="1" />
+                            <path d="M10 25 L30 25" stroke="#2E7D32" stroke-width="1" />
+                        </svg>
+                    </div>
+                    <span class="text-xl font-semibold"
+                        style="font-family: 'Noto Serif SC', serif; color: #2E7D32;">北京动物园</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="index.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">首页</a>
+                    <a href="animals.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">动物图鉴</a>
+                    <a href="map.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">园区地图</a>
+                    <a href="science.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">科普知识</a>
+                    <a href="tickets.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">购票预约</a>
+                    <a href="notifications.html"
+                        class="nav-link text-green-700 border-b-2 border-green-700 font-medium">园区通知</a>
+                    <a href="profile.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">个人中心</a>
+                </div>
+            </div>
+
+            <div class="flex items-center">
+                <div class="relative">
+                    <button id="searchBtn" class="p-2 rounded-full hover:bg-gray-100 transition-colors duration-200">
+                        <svg class="w-5 h-5" style="color: #333333;" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                    <div id="searchBox"
+                        class="hidden absolute right-0 top-12 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-64">
+                        <input type="text" placeholder="搜索动物名称/场馆"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-16 min-h-screen">
+        <!-- Header Section with Gradient -->
+        <section class="relative py-16 gradient-bg overflow-hidden">
+            <!-- 装饰性背景元素 -->
+            <div class="absolute inset-0 opacity-5">
+                <div class="absolute top-10 left-10 w-64 h-64 bg-green-700 rounded-full filter blur-3xl"></div>
+                <div class="absolute bottom-10 right-10 w-80 h-80 bg-emerald-600 rounded-full filter blur-3xl"></div>
+            </div>
+
+            <div class="container mx-auto px-4 relative z-10">
+                <div class="flex items-center space-x-4 mb-6 fade-in-up">
+                    <button onclick="history.back()"
+                        class="p-3 rounded-full hover:bg-white/50 transition-all duration-200 backdrop-blur-sm hover:shadow-md group">
+                        <svg class="w-6 h-6 text-gray-700 group-hover:text-green-700 transition-colors" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7">
+                            </path>
+                        </svg>
+                    </button>
+                    <div>
+                        <h1 class="text-4xl md:text-5xl font-bold mb-2"
+                            style="font-family: 'Noto Serif SC', serif; color: #1B5E20;">
+                            📢 园区通知
+                        </h1>
+                        <p class="text-gray-600 text-lg">及时了解动物园最新动态和重要通知</p>
+                    </div>
+                </div>
+
+                <!-- 统计信息卡片 -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 fade-in-up" style="animation-delay: 0.1s;">
+                    <div
+                        class="bg-white/80 backdrop-blur-sm rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow">
+                        <div class="text-2xl font-bold text-green-700" id="totalCount">--</div>
+                        <div class="text-sm text-gray-600">总通知数</div>
+                    </div>
+                    <div
+                        class="bg-white/80 backdrop-blur-sm rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow">
+                        <div class="text-2xl font-bold text-orange-600" id="urgentCount">--</div>
+                        <div class="text-sm text-gray-600">紧急通知</div>
+                    </div>
+                    <div
+                        class="bg-white/80 backdrop-blur-sm rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow">
+                        <div class="text-2xl font-bold text-blue-600" id="eventCount">--</div>
+                        <div class="text-sm text-gray-600">活动通知</div>
+                    </div>
+                    <div
+                        class="bg-white/80 backdrop-blur-sm rounded-xl p-4 shadow-md hover:shadow-lg transition-shadow">
+                        <div class="text-2xl font-bold text-purple-600" id="todayCount">--</div>
+                        <div class="text-sm text-gray-600">今日发布</div>
+                    </div>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="flex flex-wrap gap-3 fade-in-up" style="animation-delay: 0.2s;">
+                    <button
+                        class="filter-tab notification-type-filter active px-6 py-3 rounded-full bg-green-700 text-white font-medium shadow-lg hover:shadow-xl"
+                        data-type="">
+                        ✨ 全部通知
+                    </button>
+                    <button
+                        class="filter-tab notification-type-filter px-6 py-3 rounded-full bg-white text-gray-700 font-medium shadow-md hover:shadow-lg hover:bg-green-50"
+                        data-type="weather">
+                        🌧️ 天气通知
+                    </button>
+                    <button
+                        class="filter-tab notification-type-filter px-6 py-3 rounded-full bg-white text-gray-700 font-medium shadow-md hover:shadow-lg hover:bg-green-50"
+                        data-type="event">
+                        🎉 活动通知
+                    </button>
+                    <button
+                        class="filter-tab notification-type-filter px-6 py-3 rounded-full bg-white text-gray-700 font-medium shadow-md hover:shadow-lg hover:bg-green-50"
+                        data-type="emergency">
+                        ⚠️ 紧急通知
+                    </button>
+                    <button
+                        class="filter-tab notification-type-filter px-6 py-3 rounded-full bg-white text-gray-700 font-medium shadow-md hover:shadow-lg hover:bg-green-50"
+                        data-type="promotion">
+                        💰 促销通知
+                    </button>
+                    <button
+                        class="filter-tab notification-type-filter px-6 py-3 rounded-full bg-white text-gray-700 font-medium shadow-md hover:shadow-lg hover:bg-green-50"
+                        data-type="general">
+                        📢 一般通知
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Notifications List -->
+        <section class="py-12">
+            <div class="container mx-auto px-4">
+                <div id="notificationList" class="space-y-6">
+                    <!-- Loading skeleton -->
+                    <div class="text-center py-20">
+                        <div
+                            class="inline-block w-16 h-16 border-4 border-green-200 border-t-green-600 rounded-full animate-spin icon-pulse">
+                        </div>
+                        <p class="mt-6 text-gray-600 text-lg font-medium">正在加载精彩通知...</p>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div id="pagination" class="mt-12">
+                    <!-- Pagination will be inserted here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-200" style="background-color: #F5F5F0;">
+        <div class="container mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" style="color: #333333;">园区简介</h4>
+                    <p class="text-sm leading-relaxed" style="color: #666666;">
+                        北京动物园始建于1906年，占地约86公顷，饲养展出各类动物300余种，是集保护、教育、游览于一体的综合性动物园。
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" style="color: #333333;">快速链接</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="index.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">首页</a></li>
+                        <li><a href="animals.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">动物图鉴</a></li>
+                        <li><a href="map.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">园区地图</a></li>
+                        <li><a href="science.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">科普知识</a></li>
+                        <li><a href="tickets.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">购票预约</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" style="color: #333333;">联系我们</h4>
+                    <ul class="space-y-2 text-sm" style="color: #666666;">
+                        <li>地址：西城区西直门外大街137号</li>
+                        <li>地铁：4号线动物园站D口</li>
+                        <li>电话:010-68390274</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-8 border-t border-gray-200 text-center text-sm" style="color: #666666;">
+                <p>&copy; 2025 北京动物园 版权所有 | ICP备案号 | 隐私政策</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="scripts/main.js"></script>
+    <script src="scripts/notifications.js"></script>
+</body>
+
+</html>

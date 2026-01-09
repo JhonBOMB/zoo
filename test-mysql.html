@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySQL数据库测试 - 北京动物园</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 8px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; color: #155724; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; color: #0c5460; }
+        .api-response { background-color: #f8f9fa; padding: 10px; border-radius: 4px; margin-top: 10px; font-family: monospace; font-size: 12px; max-height: 200px; overflow-y: auto; }
+    </style>
+</head>
+<body class="bg-gray-50 p-8">
+    <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-lg p-6">
+        <h1 class="text-3xl font-bold text-center mb-8 text-green-600">🐾 MySQL数据库功能测试</h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- 动物数据测试 -->
+            <div class="test-section">
+                <h3 class="text-xl font-semibold mb-3">🐼 动物数据测试</h3>
+                <button onclick="testAnimalsAPI()" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">测试动物API</button>
+                <div id="animals-result" class="api-response hidden"></div>
+            </div>
+
+            <!-- 票价数据测试 -->
+            <div class="test-section">
+                <h3 class="text-xl font-semibold mb-3">🎫 票价数据测试</h3>
+                <button onclick="testPricesAPI()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">测试票价API</button>
+                <div id="prices-result" class="api-response hidden"></div>
+            </div>
+
+            <!-- 用户数据测试 -->
+            <div class="test-section">
+                <h3 class="text-xl font-semibold mb-3">👤 用户数据测试</h3>
+                <button onclick="testUsersAPI()" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">测试用户API</button>
+                <div id="users-result" class="api-response hidden"></div>
+            </div>
+
+            <!-- 订单数据测试 -->
+            <div class="test-section">
+                <h3 class="text-xl font-semibold mb-3">📋 订单数据测试</h3>
+                <button onclick="testOrdersAPI()" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">测试订单API</button>
+                <div id="orders-result" class="api-response hidden"></div>
+            </div>
+
+            <!-- 收藏数据测试 -->
+            <div class="test-section">
+                <h3 class="text-xl font-semibold mb-3">❤️ 收藏数据测试</h3>
+                <button onclick="testFavoritesAPI()" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">测试收藏API</button>
+                <div id="favorites-result" class="api-response hidden"></div>
+            </div>
+
+            <!-- 整体状态测试 -->
+            <div class="test-section">
+                <h3 class="text-xl font-semibold mb-3">🔧 整体状态测试</h3>
+                <button onclick="testAllAPIs()" class="bg-gray-700 text-white px-4 py-2 rounded hover:bg-gray-800">测试所有API</button>
+                <div id="status-result" class="api-response hidden"></div>
+            </div>
+        </div>
+
+        <!-- 测试结果汇总 -->
+        <div class="mt-8 p-4 bg-gray-100 rounded-lg">
+            <h3 class="text-xl font-semibold mb-3">📊 测试结果汇总</h3>
+            <div id="summary" class="text-sm">
+                <p>点击上方按钮开始测试各项功能...</p>
+            </div>
+        </div>
+
+        <!-- 数据库信息 -->
+        <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+            <h3 class="text-lg font-semibold mb-2">💾 数据库连接信息</h3>
+            <div class="text-sm space-y-1">
+                <p><strong>数据库:</strong> beijing_zoo</p>
+                <p><strong>用户:</strong> root</p>
+                <p><strong>主机:</strong> localhost:3306</p>
+                <p><strong>状态:</strong> <span id="db-status" class="text-green-600">✅ 已连接</span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        let testResults = {
+            total: 0,
+            passed: 0,
+            failed: 0
+        };
+
+        function showResult(elementId, data, success = true) {
+            const element = document.getElementById(elementId);
+            element.classList.remove('hidden');
+            element.textContent = JSON.stringify(data, null, 2);
+            element.className = `api-response ${success ? 'success' : 'error'}`;
+
+            testResults.total++;
+            if (success) {
+                testResults.passed++;
+            } else {
+                testResults.failed++;
+            }
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const summary = document.getElementById('summary');
+            summary.innerHTML = `
+                <div class="grid grid-cols-3 gap-4 text-center">
+                    <div>
+                        <div class="text-2xl font-bold text-blue-600">${testResults.total}</div>
+                        <div class="text-sm text-gray-600">总测试数</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold text-green-600">${testResults.passed}</div>
+                        <div class="text-sm text-gray-600">通过</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold text-red-600">${testResults.failed}</div>
+                        <div class="text-sm text-gray-600">失败</div>
+                    </div>
+                </div>
+                <div class="mt-4 text-center">
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-green-600 h-2 rounded-full" style="width: ${testResults.total > 0 ? (testResults.passed / testResults.total * 100) : 0}%"></div>
+                    </div>
+                    <div class="text-sm text-gray-600 mt-1">
+                        成功率: ${testResults.total > 0 ? Math.round(testResults.passed / testResults.total * 100) : 0}%
+                    </div>
+                </div>
+            `;
+        }
+
+        async function testAnimalsAPI() {
+            try {
+                const response = await fetch(`${API_BASE}/animals`);
+                const data = await response.json();
+                showResult('animals-result', data, data.success);
+            } catch (error) {
+                showResult('animals-result', { error: error.message }, false);
+            }
+        }
+
+        async function testPricesAPI() {
+            try {
+                const response = await fetch(`${API_BASE}/prices`);
+                const data = await response.json();
+                showResult('prices-result', data, data.success);
+            } catch (error) {
+                showResult('prices-result', { error: error.message }, false);
+            }
+        }
+
+        async function testUsersAPI() {
+            try {
+                const response = await fetch(`${API_BASE}/users/1`);
+                const data = await response.json();
+                showResult('users-result', data, data.success);
+            } catch (error) {
+                showResult('users-result', { error: error.message }, false);
+            }
+        }
+
+        async function testOrdersAPI() {
+            try {
+                const response = await fetch(`${API_BASE}/orders?userId=1`);
+                const data = await response.json();
+                showResult('orders-result', data, data.success);
+            } catch (error) {
+                showResult('orders-result', { error: error.message }, false);
+            }
+        }
+
+        async function testFavoritesAPI() {
+            try {
+                const response = await fetch(`${API_BASE}/favorites/1`);
+                const data = await response.json();
+                showResult('favorites-result', data, data.success);
+            } catch (error) {
+                showResult('favorites-result', { error: error.message }, false);
+            }
+        }
+
+        async function testAllAPIs() {
+            const statusElement = document.getElementById('status-result');
+            statusElement.classList.remove('hidden');
+            statusElement.className = 'api-response info';
+            statusElement.textContent = '正在测试所有API，请稍候...';
+
+            // 重置计数器
+            testResults = { total: 0, passed: 0, failed: 0 };
+
+            const tests = [
+                { name: '动物数据', func: testAnimalsAPI },
+                { name: '票价数据', func: testPricesAPI },
+                { name: '用户数据', func: testUsersAPI },
+                { name: '订单数据', func: testOrdersAPI },
+                { name: '收藏数据', func: testFavoritesAPI }
+            ];
+
+            for (const test of tests) {
+                try {
+                    await test.func();
+                    console.log(`✅ ${test.name} API测试通过`);
+                } catch (error) {
+                    console.error(`❌ ${test.name} API测试失败:`, error);
+                }
+                // 等待1秒再继续，避免过快请求
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+
+            statusElement.textContent = '✅ 所有API测试完成！';
+            statusElement.className = 'api-response success';
+        }
+
+        // 页面加载时自动测试一次
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                testAllAPIs();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交互问题调试工具</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; background: white; }
+        .pass { color: green; font-weight: bold; }
+        .fail { color: red; font-weight: bold; }
+        .warning { color: orange; font-weight: bold; }
+        button { margin: 5px; padding: 8px 16px; cursor: pointer; border: none; border-radius: 3px; }
+        .test-btn { background: #4CAF50; color: white; }
+        .clear-btn { background: #f44336; color: white; }
+        .simulate-btn { background: #2196F3; color: white; }
+        .log-entry { margin: 5px 0; padding: 5px; border-left: 3px solid #ccc; background: #f9f9f9; }
+        .log-error { border-left-color: #f44336; background: #ffebee; }
+        .log-success { border-left-color: #4CAF50; background: #e8f5e8; }
+        .log-info { border-left-color: #2196F3; background: #e3f2fd; }
+        #logContainer { max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin: 10px 0; }
+        .status-indicator { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+        .status-ok { background: #4CAF50; }
+        .status-error { background: #f44336; }
+        .status-warning { background: #ff9800; }
+    </style>
+</head>
+<body>
+    <h1>Index.html ↔ Profile.html 交互问题调试</h1>
+
+    <div class="debug-section">
+        <h2>环境检查</h2>
+        <button onclick="checkEnvironment()" class="test-btn">检查环境</button>
+        <button onclick="clearAllData()" class="clear-btn">清除所有数据</button>
+        <button onclick="simulateLogin()" class="simulate-btn">模拟登录</button>
+        <div id="envStatus"></div>
+    </div>
+
+    <div class="debug-section">
+        <h2>页面跳转测试</h2>
+        <button onclick="testIndexToProfile()" class="test-btn">测试 Index → Profile</button>
+        <button onclick="testProfileToIndex()" class="test-btn">测试 Profile → Index</button>
+        <div id="navigationTest"></div>
+    </div>
+
+    <div class="debug-section">
+        <h2>登录状态同步测试</h2>
+        <button onclick="testLoginSync()" class="test-btn">测试状态同步</button>
+        <button onclick="testLogoutSync()" class="test-btn">测试退出同步</button>
+        <div id="syncTest"></div>
+    </div>
+
+    <div class="debug-section">
+        <h2>实时日志</h2>
+        <button onclick="clearLog()" class="clear-btn">清除日志</button>
+        <div id="logContainer"></div>
+    </div>
+
+    <!-- 加载相关脚本 -->
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/main.js"></script>
+
+    <script>
+        // 日志系统
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+
+            let statusIcon = '';
+            if (type === 'error') statusIcon = '<span class="status-indicator status-error"></span>';
+            else if (type === 'success') statusIcon = '<span class="status-indicator status-ok"></span>';
+            else if (type === 'warning') statusIcon = '<span class="status-indicator status-warning"></span>';
+            else statusIcon = '<span class="status-indicator status-info"></span>';
+
+            logEntry.innerHTML = `${statusIcon}[${timestamp}] ${message}`;
+
+            const container = document.getElementById('logContainer');
+            container.appendChild(logEntry);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('logContainer').innerHTML = '';
+            log('日志已清除', 'info');
+        }
+
+        // 环境检查
+        function checkEnvironment() {
+            log('开始环境检查...', 'info');
+
+            const checks = {
+                'UserAuth 对象': !!window.UserAuth,
+                'UserAuth.getCurrentUser': window.UserAuth && typeof window.UserAuth.getCurrentUser === 'function',
+                'UserAuth.isUserLoggedIn': window.UserAuth && typeof window.UserAuth.isUserLoggedIn === 'function',
+                'UserAuth.logoutAll': window.UserAuth && typeof window.UserAuth.logoutAll === 'function',
+                'UserAuth.isAdmin': window.UserAuth && typeof window.UserAuth.isAdmin === 'function',
+                'BeijingZoo 对象': !!window.BeijingZoo,
+                'localStorage 可用': typeof(Storage) !== "undefined",
+                'sessionStorage 可用': typeof(sessionStorage) !== "undefined"
+            };
+
+            let html = '<h3>环境状态：</h3><ul>';
+            for (let [key, value] of Object.entries(checks)) {
+                const status = value ? '<span class="pass">✓ 可用</span>' : '<span class="fail">✗ 不可用</span>';
+                html += `<li>${key}: ${status}</li>`;
+                log(`${key}: ${value ? '可用' : '不可用'}`, value ? 'success' : 'error');
+            }
+            html += '</ul>';
+
+            // 检查 localStorage 数据
+            const storageData = {
+                'authToken': localStorage.getItem('authToken'),
+                'userId': localStorage.getItem('userId'),
+                'userName': localStorage.getItem('userName'),
+                'currentUser': localStorage.getItem('currentUser'),
+                'isAdmin': localStorage.getItem('isAdmin')
+            };
+
+            html += '<h3>LocalStorage 数据：</h3><ul>';
+            for (let [key, value] of Object.entries(storageData)) {
+                const status = value ? '<span class="pass">有数据</span>' : '<span class="fail">无数据</span>';
+                html += `<li>${key}: ${status}</li>`;
+                log(`localStorage.${key}: ${value ? '有数据' : '无数据'}`, value ? 'info' : 'warning');
+            }
+            html += '</ul>';
+
+            document.getElementById('envStatus').innerHTML = html;
+
+            // 检查当前登录状态
+            const isLoggedIn = checkLoginStatus();
+            log(`当前登录状态: ${isLoggedIn ? '已登录' : '未登录'}`, isLoggedIn ? 'success' : 'warning');
+        }
+
+        // 登录状态检测（模拟两个页面的逻辑）
+        function checkLoginStatus() {
+            // 使用 UserAuth 的逻辑（来自 index.html）
+            if (window.UserAuth && typeof window.UserAuth.isUserLoggedIn === 'function') {
+                return window.UserAuth.isUserLoggedIn();
+            }
+
+            // 降级检查 localStorage
+            const userId = localStorage.getItem('userId');
+            const userName = localStorage.getItem('userName');
+            const currentUser = localStorage.getItem('currentUser');
+
+            return !!(userId && (userName || currentUser));
+        }
+
+        // 清除所有数据
+        function clearAllData() {
+            log('清除所有用户数据...', 'warning');
+            const keys = [
+                'authToken', 'userId', 'userName', 'currentUser', 'userToken',
+                'userEmail', 'userPhone', 'userData', 'userOrders', 'favorites',
+                'userPreferences', 'isAdmin', 'adminToken', 'adminUser', 'adminId'
+            ];
+
+            keys.forEach(key => {
+                const value = localStorage.getItem(key);
+                if (value) {
+                    localStorage.removeItem(key);
+                    log(`已清除: ${key}`, 'info');
+                }
+            });
+
+            sessionStorage.clear();
+            log('已清除 sessionStorage', 'info');
+
+            // 清除 cookies
+            document.cookie.split(";").forEach(function(c) {
+                document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+            });
+            log('已清除 cookies', 'info');
+
+            log('所有数据已清除', 'success');
+            checkEnvironment();
+        }
+
+        // 模拟登录
+        function simulateLogin() {
+            log('模拟登录状态...', 'info');
+
+            const mockUser = {
+                id: 'test123',
+                username: '测试用户',
+                email: 'test@example.com',
+                phone: '13800138000',
+                isAdmin: false
+            };
+
+            localStorage.setItem('authToken', 'mock_token_123');
+            localStorage.setItem('userId', 'test123');
+            localStorage.setItem('userName', '测试用户');
+            localStorage.setItem('currentUser', JSON.stringify(mockUser));
+            localStorage.setItem('userToken', 'mock_token_123');
+            localStorage.setItem('userEmail', 'test@example.com');
+            localStorage.setItem('userPhone', '13800138000');
+            localStorage.setItem('isAdmin', 'false');
+
+            log('已设置模拟登录数据', 'success');
+            checkEnvironment();
+        }
+
+        // 测试 Index 到 Profile 的跳转
+        function testIndexToProfile() {
+            log('测试 Index → Profile 跳转', 'info');
+
+            // 模拟在 index.html 上的状态
+            const isLoggedIn = checkLoginStatus();
+            const currentUser = window.UserAuth ? window.UserAuth.getCurrentUser() : null;
+
+            log(`Index 页面登录状态: ${isLoggedIn}`, isLoggedIn ? 'success' : 'warning');
+            log(`Index 页面当前用户: ${currentUser ? JSON.stringify(currentUser) : 'null'}`, currentUser ? 'success' : 'warning');
+
+            // 模拟跳转到 profile.html
+            setTimeout(() => {
+                log('模拟跳转到 profile.html', 'info');
+
+                // 检查 profile.html 会如何使用这些数据
+                const profileLoginCheck = () => {
+                    if (window.UserAuth && typeof window.UserAuth.isUserLoggedIn === 'function') {
+                        return window.UserAuth.isUserLoggedIn();
+                    }
+
+                    const userId = localStorage.getItem('userId');
+                    const userName = localStorage.getItem('userName');
+                    const currentUser = localStorage.getItem('currentUser');
+
+                    return !!(userId && (userName || currentUser));
+                };
+
+                const profileIsLoggedIn = profileLoginCheck();
+                log(`Profile 页面预期的登录状态: ${profileIsLoggedIn}`, profileIsLoggedIn ? 'success' : 'warning');
+
+                if (isLoggedIn !== profileIsLoggedIn) {
+                    log('❌ 状态不一致！', 'error');
+                } else {
+                    log('✅ 状态一致', 'success');
+                }
+            }, 1000);
+        }
+
+        // 测试 Profile 到 Index 的跳转
+        function testProfileToIndex() {
+            log('测试 Profile → Index 跳转', 'info');
+
+            // 这里可以模拟在 profile.html 上的操作
+            testIndexToProfile(); // 先测试正向跳转
+        }
+
+        // 测试登录状态同步
+        function testLoginSync() {
+            log('测试登录状态同步...', 'info');
+
+            // 清除数据，模拟初始未登录状态
+            clearAllData();
+
+            setTimeout(() => {
+                // 模拟登录
+                simulateLogin();
+
+                setTimeout(() => {
+                    // 检查同步状态
+                    const isLoggedIn = checkLoginStatus();
+                    const currentUser = window.UserAuth ? window.UserAuth.getCurrentUser() : null;
+
+                    log(`同步后登录状态: ${isLoggedIn}`, isLoggedIn ? 'success' : 'error');
+                    log(`同步后用户信息: ${currentUser ? currentUser.username : 'null'}`, currentUser ? 'success' : 'error');
+
+                    if (isLoggedIn && currentUser) {
+                        log('✅ 登录状态同步正常', 'success');
+                    } else {
+                        log('❌ 登录状态同步失败', 'error');
+                    }
+                }, 1000);
+            }, 1000);
+        }
+
+        // 测试退出登录同步
+        function testLogoutSync() {
+            log('测试退出登录同步...', 'info');
+
+            // 先确保登录状态
+            simulateLogin();
+
+            setTimeout(() => {
+                log('执行退出登录...', 'warning');
+
+                // 模拟 UserAuth.logoutAll()
+                if (window.UserAuth && window.UserAuth.logoutAll) {
+                    window.UserAuth.logoutAll();
+                    log('已调用 UserAuth.logoutAll()', 'info');
+                } else {
+                    // 手动清理
+                    const keys = [
+                        'authToken', 'userId', 'userName', 'currentUser', 'userToken',
+                        'userEmail', 'userPhone', 'isAdmin'
+                    ];
+                    keys.forEach(key => localStorage.removeItem(key));
+                    log('已手动清理用户数据', 'info');
+                }
+
+                setTimeout(() => {
+                    // 检查退出后的状态
+                    const isLoggedIn = checkLoginStatus();
+                    const currentUser = window.UserAuth ? window.UserAuth.getCurrentUser() : null;
+
+                    log(`退出后登录状态: ${isLoggedIn}`, !isLoggedIn ? 'success' : 'error');
+                    log(`退出后用户信息: ${currentUser ? '仍有用户数据' : '无用户数据'}`, !currentUser ? 'success' : 'error');
+
+                    if (!isLoggedIn && !currentUser) {
+                        log('✅ 退出登录同步正常', 'success');
+                    } else {
+                        log('❌ 退出登录同步失败', 'error');
+                    }
+                }, 500);
+            }, 1000);
+        }
+
+        // 页面加载时检查环境
+        window.onload = function() {
+            log('调试工具已加载', 'success');
+            checkEnvironment();
+        };
+    </script>
+</body>
+</html>

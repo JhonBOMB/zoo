@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>真实登录测试 - 北京动物园</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-md mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <h2 class="text-2xl font-bold text-center mb-6">真实登录测试</h2>
+
+        <form id="loginForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium mb-2">用户名或邮箱</label>
+                <input type="text" id="username" value="zhangsan" class="w-full p-2 border rounded" required>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-2">密码</label>
+                <input type="password" id="password" value="123456" class="w-full p-2 border rounded" required>
+            </div>
+            <button type="submit" class="w-full bg-green-500 text-white py-2 px-4 rounded hover:bg-green-600">
+                登录测试
+            </button>
+        </form>
+
+        <div class="mt-6 p-4 bg-blue-50 rounded">
+            <h3 class="font-bold mb-2">当前登录状态</h3>
+            <div id="currentStatus">检测中...</div>
+        </div>
+
+        <div id="result" class="mt-6 p-4 rounded hidden"></div>
+
+        <div class="mt-6 space-y-2">
+            <button id="testWithAdmin" class="w-full bg-red-500 text-white py-2 px-4 rounded hover:bg-red-600">使用管理员账户测试</button>
+            <button id="clearLocalStorage" class="w-full bg-gray-500 text-white py-2 px-4 rounded hover:bg-gray-600">清除本地数据</button>
+        </div>
+    </div>
+
+    <script src="scripts/auth.js"></script>
+    <script>
+        // 更新状态显示
+        function updateStatus() {
+            const user = window.UserAuth ? window.UserAuth.getCurrentUser() : null;
+            const isAdmin = localStorage.getItem('isAdmin') === 'true';
+            const statusDiv = document.getElementById('currentStatus');
+
+            if (user) {
+                statusDiv.innerHTML = `
+                    <div class="text-green-600 font-bold mb-2">✅ 已登录</div>
+                    <p><strong>用户名:</strong> ${user.username || '未知'}</p>
+                    <p><strong>邮箱:</strong> ${user.email || '无'}</p>
+                    <p><strong>类型:</strong> ${isAdmin ? '🔧 管理员' : '👥 普通用户'}</p>
+                    <p><strong>用户ID:</strong> ${user.id || '未知'}</p>
+                `;
+            } else {
+                statusDiv.innerHTML = `
+                    <div class="text-red-600 font-bold mb-2">❌ 未登录</div>
+                    <p>请使用上方表单进行登录测试</p>
+                `;
+            }
+        }
+
+        // 表单提交处理
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('result');
+
+            console.log('开始登录测试，用户名:', username);
+
+            try {
+                resultDiv.className = 'mt-6 p-4 rounded bg-yellow-50 text-yellow-800';
+                resultDiv.innerHTML = '<p>正在登录中...</p>';
+                resultDiv.classList.remove('hidden');
+
+                const result = await window.UserAuth.loginUser(username, password);
+                console.log('登录结果:', result);
+
+                if (result.success) {
+                    resultDiv.className = 'mt-6 p-4 rounded bg-green-100 text-green-800';
+                    resultDiv.innerHTML = `
+                        <h3 class="font-bold mb-2">✅ 登录成功！</h3>
+                        <p><strong>用户名:</strong> ${result.user.username}</p>
+                        <p><strong>邮箱:</strong> ${result.user.email}</p>
+                        <p><strong>用户ID:</strong> ${result.user.id}</p>
+                        <p><strong>类型:</strong> ${result.user.isAdmin ? '管理员' : '普通用户'}</p>
+                        <p class="mt-2 text-sm">正在刷新页面状态...</p>
+                    `;
+
+                    // 延迟更新状态显示
+                    setTimeout(() => {
+                        updateStatus();
+                        showNotification('登录成功！页面状态已更新', 'success');
+                    }, 1000);
+
+                } else {
+                    resultDiv.className = 'mt-6 p-4 rounded bg-red-100 text-red-800';
+                    resultDiv.innerHTML = `
+                        <h3 class="font-bold mb-2">❌ 登录失败</h3>
+                        <p>${result.message}</p>
+                    `;
+                }
+            } catch (error) {
+                console.error('登录错误:', error);
+                resultDiv.className = 'mt-6 p-4 rounded bg-red-100 text-red-800';
+                resultDiv.innerHTML = `
+                    <h3 class="font-bold mb-2">❌ 网络错误</h3>
+                    <p>${error.message}</p>
+                `;
+            }
+        });
+
+        // 使用管理员账户测试
+        document.getElementById('testWithAdmin').addEventListener('click', function() {
+            document.getElementById('username').value = 'admin';
+            document.getElementById('password').value = 'admin123';
+            showNotification('已填入管理员账户信息', 'info');
+        });
+
+        // 清除本地存储
+        document.getElementById('clearLocalStorage').addEventListener('click', function() {
+            if (confirm('确定要清除所有本地认证数据吗？')) {
+                window.UserAuth.logoutUser();
+                updateStatus();
+                showNotification('本地数据已清除', 'info');
+            }
+        });
+
+        // 显示通知
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 ${
+                type === 'success' ? 'bg-green-500 text-white' :
+                type === 'error' ? 'bg-red-500 text-white' :
+                'bg-blue-500 text-white'
+            }`;
+            notification.textContent = message;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // 页面加载时更新状态
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('真实登录测试页面加载完成');
+            updateStatus();
+        });
+    </script>
+</body>
+</html>

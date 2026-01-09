@@ -1,0 +1,70 @@
+<!-- 在admin-dashboard.html的第506行之后添加以下通知模态框代码 -->
+
+<!-- 添加通知模态框 -->
+<div id="addNotificationModal"
+    class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal-backdrop">
+    <div class="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <h3 class="text-lg font-semibold mb-4">📢 发布新通知</h3>
+        <form id="addNotificationForm" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">通知标题 *</label>
+                <input type="text" name="title" required maxlength="200"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="例如：今日雨天提醒">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">通知内容 *</label>
+                <textarea name="content" required rows="4"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="请输入通知的详细内容..."></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">通知类型 *</label>
+                    <select name="type" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="general">一般通知</option>
+                        <option value="weather">天气通知</option>
+                        <option value="event">活动通知</option>
+                        <option value="emergency">紧急通知</option>
+                        <option value="promotion">促销通知</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">优先级 *</label>
+                    <select name="priority" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="normal">普通</option>
+                        <option value="low">低</option>
+                        <option value="high">重要</option>
+                        <option value="urgent">紧急</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">发布时间</label>
+                    <input type="datetime-local" name="publish_time"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <p class="text-xs text-gray-500 mt-1">留空则立即发布</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">过期时间</label>
+                    <input type="datetime-local" name="expire_time"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <p class="text-xs text-gray-500 mt-1">留空则长期有效</p>
+                </div>
+            </div>
+        </form>
+        <div class="flex justify-end space-x-3 mt-6">
+            <button type="button" onclick="closeAddNotificationModal()"
+                class="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 transition">
+                取消
+            </button>
+            <button type="button" onclick="submitAddNotification()"
+                class="px-4 py-2 bg-indigo-500 text-white rounded hover:bg-indigo-600 transition">
+                发布通知
+            </button>
+        </div>
+    </div>
+</div>

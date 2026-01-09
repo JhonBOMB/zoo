@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>动物图鉴 - 北京动物园</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+
+<body class="bg-white" style="font-family: 'Noto Sans SC', sans-serif;">
+    <!-- Navigation Header -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 h-16 bg-white shadow-md z-50">
+        <div class="container mx-auto px-4 h-full flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 flex items-center justify-center">
+                        <svg viewBox="0 0 40 40" class="w-8 h-8">
+                            <rect x="2" y="8" width="36" height="24" fill="none" stroke="#2E7D32" stroke-width="2" />
+                            <rect x="8" y="2" width="24" height="6" fill="none" stroke="#2E7D32" stroke-width="2" />
+                            <path d="M10 15 L30 15" stroke="#2E7D32" stroke-width="1" />
+                            <path d="M10 20 L30 20" stroke="#2E7D32" stroke-width="1" />
+                            <path d="M10 25 L30 25" stroke="#2E7D32" stroke-width="1" />
+                        </svg>
+                    </div>
+                    <span class="text-xl font-semibold"
+                        style="font-family: 'Noto Serif SC', serif; color: #2E7D32;">北京动物园</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="index.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">首页</a>
+                    <a href="animals.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">动物图鉴</a>
+                    <a href="map.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">园区地图</a>
+                    <a href="science.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">科普知识</a>
+                    <a href="tickets.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">购票预约</a>
+                    <a href="notifications.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">园区通知</a>
+                    <a href="profile.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">个人中心</a>
+                </div>
+            </div>
+
+            <div class="flex items-center">
+                <div class="relative">
+                    <button id="searchBtn" class="p-2 rounded-full hover:bg-gray-100 transition-colors duration-200">
+                        <svg class="w-5 h-5" style="color: #333333;" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                    <div id="searchBox"
+                        class="hidden absolute right-0 top-12 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-64">
+                        <input type="text" placeholder="搜索动物名称/场馆"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-16">
+        <!-- Header Section -->
+        <section class="py-12" style="background-color: #F5F5F0;">
+            <div class="container mx-auto px-4">
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex items-center space-x-4">
+                        <button onclick="history.back()" class="p-2 rounded-full hover:bg-gray-200 transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                        </button>
+                        <h1 class="text-3xl font-bold" style="font-family: 'Noto Serif SC', serif; color: #333333;">动物图鉴
+                        </h1>
+                    </div>
+
+                    <!-- Filter Dropdown -->
+                    <div class="relative">
+                        <button id="filterBtn"
+                            class="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            <span id="filterText">全部动物</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+
+                        <div id="filterMenu"
+                            class="hidden absolute right-0 top-12 bg-white border border-gray-200 rounded-lg shadow-lg p-4 w-48 z-50">
+                            <div class="space-y-2">
+                                <button onclick="filterAnimals('all')"
+                                    class="filter-option w-full text-left px-3 py-2 rounded hover:bg-gray-100 transition-colors"
+                                    data-filter="all">全部动物</button>
+                                <button onclick="filterAnimals('national')"
+                                    class="filter-option w-full text-left px-3 py-2 rounded hover:bg-gray-100 transition-colors"
+                                    data-filter="national">国宝级动物</button>
+                                <button onclick="filterAnimals('local')"
+                                    class="filter-option w-full text-left px-3 py-2 rounded hover:bg-gray-100 transition-colors"
+                                    data-filter="local">本土珍稀物种</button>
+                                <button onclick="filterAnimals('ocean')"
+                                    class="filter-option w-full text-left px-3 py-2 rounded hover:bg-gray-100 transition-colors"
+                                    data-filter="ocean">海洋馆专属</button>
+                                <button onclick="filterAnimals('herbivore')"
+                                    class="filter-option w-full text-left px-3 py-2 rounded hover:bg-gray-100 transition-colors"
+                                    data-filter="herbivore">食草动物</button>
+                                <button onclick="filterAnimals('carnivore')"
+                                    class="filter-option w-full text-left px-3 py-2 rounded hover:bg-gray-100 transition-colors"
+                                    data-filter="carnivore">食肉动物</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Tags -->
+                <div id="filterTags" class="flex flex-wrap gap-2 mb-6">
+                    <!-- Tags will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Animals Grid -->
+        <section class="py-8">
+            <div class="container mx-auto px-4">
+                <div id="animalsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <!-- Animal cards will be inserted here by JavaScript -->
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="hidden text-center py-12">
+                    <div class="inline-block animate-spin text-4xl">⚪</div>
+                    <p class="mt-4 text-gray-600">加载中...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden text-center py-12">
+                    <svg class="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                        </path>
+                    </svg>
+                    <p class="text-gray-600">没有找到符合条件的动物</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-200" style="background-color: #F5F5F0;">
+        <div class="container mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" style="color: #333333;">园区简介</h4>
+                    <p class="text-sm leading-relaxed" style="color: #666666;">
+                        北京动物园始建于1906年，占地约86公顷，饲养展出各类动物300余种，是集保护、教育、游览于一体的综合性动物园。
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" style="color: #333333;">快速链接</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="index.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">首页</a></li>
+                        <li><a href="animals.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">动物图鉴</a></li>
+                        <li><a href="map.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">园区地图</a></li>
+                        <li><a href="science.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">科普知识</a></li>
+                        <li><a href="tickets.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">购票预约</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" style="color: #333333;">联系我们</h4>
+                    <ul class="space-y-2 text-sm" style="color: #666666;">
+                        <li>地址：西城区西直门外大街137号</li>
+                        <li>地铁：4号线动物园站D口</li>
+                        <li>电话：010-68390274</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-8 border-t border-gray-200 text-center text-sm" style="color: #666666;">
+                <p>&copy; 2025 北京动物园 版权所有 | ICP备案号 | 隐私政策</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="scripts/main.js"></script>
+    <script src="scripts/animals.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购票预约 - 北京动物园</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles/main.css">
+    <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .ticket-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .ticket-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .ticket-card.selected {
+            border-color: #2E7D32;
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8F4 100%);
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-green-50 via-white to-emerald-50" style="font-family: 'Noto Sans SC', sans-serif;">
+    <!-- Navigation Header -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 h-16 bg-white/95 backdrop-blur-md shadow-lg z-50">
+        <div class="container mx-auto px-4 h-full flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 flex items-center justify-center">
+                        <svg viewBox="0 0 40 40" class="w-8 h-8">
+                            <rect x="2" y="8" width="36" height="24" fill="none" stroke="#2E7D32" stroke-width="2" />
+                            <rect x="8" y="2" width="24" height="6" fill="none" stroke="#2E7D32" stroke-width="2" />
+                            <path d="M10 15 L30 15" stroke="#2E7D32" stroke-width="1" />
+                            <path d="M10 20 L30 20" stroke="#2E7D32" stroke-width="1" />
+                            <path d="M10 25 L30 25" stroke="#2E7D32" stroke-width="1" />
+                        </svg>
+                    </div>
+                    <span class="text-xl font-semibold"
+                        style="font-family: 'Noto Serif SC', serif; color: #2E7D32;">北京动物园</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="index.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">首页</a>
+                    <a href="animals.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">动物图鉴</a>
+                    <a href="map.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">园区地图</a>
+                    <a href="science.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">科普知识</a>
+                    <a href="tickets.html"
+                        class="nav-link text-green-700 border-b-2 border-green-700 font-medium">购票预约</a>
+                    <a href="notifications.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">园区通知</a>
+                    <a href="profile.html"
+                        class="nav-link text-gray-700 hover:text-green-700 transition-colors duration-200 font-medium">个人中心</a>
+                </div>
+            </div>
+
+            <div class="flex items-center">
+                <div class="relative">
+                    <button id="searchBtn" class="p-2 rounded-full hover:bg-gray-100 transition-colors duration-200">
+                        <svg class="w-5 h-5" style="color: #333333;" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-16 min-h-screen">
+        <!-- Hero Section -->
+        <section class="relative py-20 overflow-hidden">
+            <!-- 装饰背景 -->
+            <div class="absolute inset-0 opacity-10">
+                <div
+                    class="absolute top-20 left-10 w-72 h-72 bg-green-500 rounded-full filter blur-3xl float-animation">
+                </div>
+                <div class="absolute bottom-20 right-10 w-96 h-96 bg-emerald-400 rounded-full filter blur-3xl float-animation"
+                    style="animation-delay: 1s;"></div>
+            </div>
+
+            <div class="container mx-auto px-4 relative z-10">
+                <div class="text-center mb-12 fade-in-up">
+                    <h1 class="text-5xl md:text-6xl font-bold mb-4"
+                        style="font-family: 'Noto Serif SC', serif; color: #1B5E20;">
+                        🎫 在线购票
+                    </h1>
+                    <p class="text-xl text-gray-600">选择您的门票，开启奇妙的动物世界之旅</p>
+                </div>
+
+                <!-- 票种选择 -->
+                <div class="max-w-5xl mx-auto">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12" id="ticketCards">
+                        <!-- 票卡将由JavaScript动态生成 -->
+                        <div class="text-center py-12">
+                            <div
+                                class="inline-block w-12 h-12 border-4 border-green-200 border-t-green-600 rounded-full animate-spin">
+                            </div>
+                            <p class="mt-4 text-gray-600">加载票种信息...</p>
+                        </div>
+                    </div>
+
+                    <!-- 订单摘要卡片 -->
+                    <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl p-8 mb-12 fade-in-up"
+                        style="animation-delay: 0.2s;">
+                        <h2 class="text-2xl font-bold mb-6" style="font-family: 'Noto Serif SC', serif; color: #333;">
+                            📋 订单摘要
+                        </h2>
+
+                        <div id="orderSummary" class="space-y-3 mb-6 min-h-[60px]">
+                            <p class="text-gray-500 text-center py-4">请选择票种</p>
+                        </div>
+
+                        <div class="border-t-2 border-gray-200 pt-6 mb-6">
+                            <div class="flex justify-between items-center">
+                                <span class="text-lg font-medium text-gray-700">总计：</span>
+                                <span class="text-4xl font-bold"
+                                    style="color: #B22222; font-family: 'Noto Serif SC', serif;">
+                                    ¥<span id="totalPrice">0.00</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <button id="submitOrder"
+                            class="w-full py-4 px-6 bg-gradient-to-r from-green-600 to-green-700 text-white text-lg font-bold rounded-xl shadow-lg hover:shadow-2xl hover:from-green-700 hover:to-green-800 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-lg transform hover:scale-105"
+                            disabled>
+                            <span class="flex items-center justify-center">
+                                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                立即购票
+                            </span>
+                        </button>
+                        <p class="text-xs text-gray-500 text-center mt-3">点击购票即表示同意购票须知</p>
+                    </div>
+
+                    <!-- 购票须知 -->
+                    <div class="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-2xl shadow-lg p-8 border-2 border-yellow-200 fade-in-up"
+                        style="animation-delay: 0.3s;">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 bg-yellow-400 rounded-full flex items-center justify-center mr-4">
+                                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-2xl font-bold" style="font-family: 'Noto Serif SC', serif; color: #92400E;">
+                                购票须知
+                            </h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="specialRules">
+                            <!-- 规则将由JavaScript生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-200 bg-gray-50 mt-20">
+        <div class="container mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h4 class="text-lg font-semibold mb-4 text-gray-800">园区简介</h4>
+                    <p class="text-sm leading-relaxed text-gray-600">
+                        北京动物园始建于1906年，占地约86公顷，饲养展出各类动物300余种，是集保护、教育、游览于一体的综合性动物园。
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4 text-gray-800">快速链接</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="index.html" class="hover:text-green-700 transition-colors text-gray-600">首页</a>
+                        </li>
+                        <li><a href="animals.html" class="hover:text-green-700 transition-colors text-gray-600">动物图鉴</a>
+                        </li>
+                        <li><a href="map.html" class="hover:text-green-700 transition-colors text-gray-600">园区地图</a>
+                        </li>
+                        <li><a href="notifications.html"
+                                class="hover:text-green-700 transition-colors text-gray-600">园区通知</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4 text-gray-800">联系我们</h4>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li>📍 西城区西直门外大街137号</li>
+                        <li>🚇 4号线动物园站D口</li>
+                        <li>📞 010-68390274</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-8 border-t border-gray-200 text-center text-sm text-gray-500">
+                <p>&copy; 2025 北京动物园 版权所有</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="scripts/main.js"></script>
+    <script src="scripts/tickets.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北京动物园 - 管理员后台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .admin-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: white;
+            border-radius: 16px;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .icon-wrapper {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .table-row:hover {
+            background: linear-gradient(90deg, #f8f9ff 0%, #f1f3ff 100%);
+        }
+
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+    </style>
+
+</head>
+
+<body>
+    <!-- 导航栏 -->
+    <nav class="glass-card sticky top-0 z-50 shadow-2xl mb-6">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-4">
+                    <div class="text-3xl">🐾</div>
+                    <div>
+                        <h1 class="text-2xl font-bold gradient-text">北京动物园</h1>
+                        <p class="text-xs text-purple-600">Management Dashboard</p>
+                    </div>
+                    <span id="adminName"
+                        class="ml-4 px-3 py-1 rounded-full bg-gradient-to-r from-purple-100 to-indigo-100 text-purple-700 text-sm font-medium"></span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" target="_blank"
+                        class="px-4 py-2 rounded-lg bg-white bg-opacity-20 hover:bg-opacity-30 text-purple-700 font-medium transition-all duration-200">
+                        🏠 返回首页
+                    </a>
+                    <button onclick="logout()"
+                        class="px-5 py-2 rounded-lg bg-gradient-to-r from-red-500 to-pink-500 text-white font-medium hover:from-red-600 hover:to-pink-600 transition-all duration-200 shadow-lg hover:shadow-xl">
+                        🚪 退出登录
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <div class="max-w-7xl mx-auto px-4 py-6">
+
+        <!-- 统计卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8 fade-in">
+            <div class="stat-card p-6 rounded-2xl shadow-xl">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-xl icon-wrapper text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                            </path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">动物总数</p>
+                        <p id="animalCount" class="text-2xl font-semibold text-gray-900">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 rounded-2xl shadow-xl" style="animation-delay: 0.1s">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-xl icon-wrapper text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1">
+                            </path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">票价种类</p>
+                        <p id="priceCount" class="text-2xl font-semibold text-gray-900">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 rounded-2xl shadow-xl" style="animation-delay: 0.2s">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-xl icon-wrapper text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z">
+                            </path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">用户总数</p>
+                        <p id="userCount" class="text-2xl font-semibold text-gray-900">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 rounded-2xl shadow-xl" style="animation-delay: 0.3s">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-xl icon-wrapper text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+                            </path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">订单总数</p>
+                        <p id="orderCount" class="text-2xl font-semibold text-gray-900">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card p-6 rounded-2xl shadow-xl" style="animation-delay: 0.4s">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-xl icon-wrapper text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                            </path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">今日订单</p>
+                        <p id="todayOrders" class="text-2xl font-semibold text-gray-900">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 管理功能区域 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+
+            <!-- 动物管理 -->
+            <div class="glass-card rounded-2xl shadow-2xl p-6 fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold gradient-text">🐼 动物管理</h2>
+                    <button onclick="showAddAnimalModal()"
+                        class="btn-gradient text-white px-5 py-2.5 rounded-xl font-medium shadow-lg hover:shadow-2xl transition-all">
+                        添加动物
+                    </button>
+                </div>
+                <div id="animalsList" class="space-y-3">
+                    <div class="text-center text-gray-500 py-8">正在加载动物数据...</div>
+                </div>
+            </div>
+
+            <!-- 票价管理 -->
+            <div class="glass-card rounded-2xl shadow-2xl p-6 fade-in" style="animation-delay: 0.1s">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold gradient-text">🎫 票价管理</h2>
+                    <button onclick="showAddPriceModal()"
+                        class="btn-gradient text-white px-5 py-2.5 rounded-xl font-medium shadow-lg hover:shadow-2xl transition-all">
+                        添加票价
+                    </button>
+                </div>
+                <div id="pricesList" class="space-y-3">
+                    <div class="text-center text-gray-500 py-8">正在加载票价数据...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 订单管理 -->
+        <div class="glass-card rounded-2xl shadow-2xl p-6 mb-8 fade-in" style="animation-delay: 0.2s">
+            <h2 class="text-2xl font-bold gradient-text mb-6">📋 订单管理</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                订单号</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                票种</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                数量</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                总价</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                状态</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersList" class="bg-white divide-y divide-gray-200">
+                        <tr>
+                            <td colspan="6" class="px-6 py-4 text-center text-gray-500">正在加载订单数据...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 通知管理 -->
+        <div class="glass-card rounded-2xl shadow-2xl p-6 fade-in" style="animation-delay: 0.3s">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold gradient-text">📢 通知管理</h2>
+                    <p class="text-sm text-gray-600 mt-1">管理园区通知，发布后用户可在通知页面查看</p>
+                </div>
+                <div class="flex space-x-3">
+                    <a href="notifications.html" target="_blank"
+                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium hover:from-purple-600 hover:to-pink-600 transition-all shadow-lg hover:shadow-xl">
+                        👁️ 查看用户端效果
+                    </a>
+                    <button onclick="showAddNotificationModal()"
+                        class="btn-gradient text-white px-5 py-2.5 rounded-xl font-medium shadow-lg hover:shadow-2xl transition-all">
+                        ➕ 发布新通知
+                    </button>
+                </div>
+            </div>
+            <div id="notificationsList" class="space-y-3">
+                <div class="text-center text-gray-500 py-8">正在加载通知数据...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加动物模态框 -->
+    <div id="addAnimalModal"
+        class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal-backdrop">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <h3 class="text-lg font-semibold mb-4">添加新动物</h3>
+            <form id="addAnimalForm" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">动物名称 *</label>
+                        <input type="text" name="name" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">学名</label>
+                        <input type="text" name="scientific_name"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">分类 *</label>
+                        <input type="text" name="category" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">栖息地</label>
+                        <input type="text" name="habitat"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">食性</label>
+                        <input type="text" name="diet"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">寿命</label>
+                        <input type="text" name="lifespan"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">保护状态</label>
+                        <select name="conservation_status"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">请选择</option>
+                            <option value="无危">无危</option>
+                            <option value="近危">近危</option>
+                            <option value="易危">易危</option>
+                            <option value="濒危">濒危</option>
+                            <option value="极危">极危</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">图片URL</label>
+                        <input type="text" name="image_url"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="images/animals/animal-name.jpg">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">描述</label>
+                    <textarea name="description" rows="3"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">故事标题</label>
+                    <input type="text" name="story_title"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">故事内容</label>
+                    <textarea name="story_content" rows="4"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">趣味事实（JSON格式）</label>
+                        <textarea name="fun_facts" rows="3"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder='["事实1", "事实2"]'></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">特征（JSON格式）</label>
+                        <textarea name="characteristics" rows="3"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder='["特征1", "特征2"]'></textarea>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">行为描述</label>
+                    <textarea name="behavior" rows="2"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+            </form>
+            <div class="flex justify-end space-x-3 mt-6">
+                <button type="button" onclick="closeAddAnimalModal()"
+                    class="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 transition">
+                    取消
+                </button>
+                <button type="button" onclick="submitAddAnimal()"
+                    class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition">
+                    添加
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑动物模态框 -->
+    <div id="editAnimalModal"
+        class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal-backdrop">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <h3 class="text-lg font-semibold mb-4">编辑动物信息</h3>
+            <form id="editAnimalForm" class="space-y-4">
+                <input type="hidden" name="id" id="editAnimalId">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">动物名称 *</label>
+                        <input type="text" name="name" id="editAnimalName" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">学名</label>
+                        <input type="text" name="scientific_name" id="editAnimalScientificName"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">分类 *</label>
+                        <input type="text" name="category" id="editAnimalCategory" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">栖息地</label>
+                        <input type="text" name="habitat" id="editAnimalHabitat"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">食性</label>
+                        <input type="text" name="diet" id="editAnimalDiet"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">寿命</label>
+                        <input type="text" name="lifespan" id="editAnimalLifespan"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">保护状态</label>
+                        <select name="conservation_status" id="editAnimalConservationStatus"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">请选择</option>
+                            <option value="无危">无危</option>
+                            <option value="近危">近危</option>
+                            <option value="易危">易危</option>
+                            <option value="濒危">濒危</option>
+                            <option value="极危">极危</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">图片URL</label>
+                        <input type="text" name="image_url" id="editAnimalImageUrl"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="images/animals/animal-name.jpg">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">描述</label>
+                    <textarea name="description" id="editAnimalDescription" rows="3"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">故事标题</label>
+                    <input type="text" name="story_title" id="editAnimalStoryTitle"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">故事内容</label>
+                    <textarea name="story_content" id="editAnimalStoryContent" rows="4"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">趣味事实（JSON格式）</label>
+                        <textarea name="fun_facts" id="editAnimalFunFacts" rows="3"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder='["事实1", "事实2"]'></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">特征（JSON格式）</label>
+                        <textarea name="characteristics" id="editAnimalCharacteristics" rows="3"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder='["特征1", "特征2"]'></textarea>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">行为描述</label>
+                    <textarea name="behavior" id="editAnimalBehavior" rows="2"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+                <!-- 图片上传区域 -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">上传新图片</label>
+                    <input type="file" id="editAnimalImageFile" accept="image/*"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-xs text-gray-500 mt-1">支持 JPG, PNG, GIF 格式，最大 5MB</p>
+                    <div id="editImagePreview" class="mt-2 hidden">
+                        <img id="editImagePreviewImg" src="" alt="图片预览" class="w-32 h-32 object-cover rounded">
+                    </div>
+                </div>
+            </form>
+            <div class="flex justify-end space-x-3 mt-6">
+                <button type="button" onclick="closeEditAnimalModal()"
+                    class="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 transition">
+                    取消
+                </button>
+                <button type="button" onclick="submitEditAnimal()"
+                    class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition">
+                    保存
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加票价模态框 -->
+    <div id="addPriceModal"
+        class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal-backdrop">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 class="text-lg font-semibold mb-4">添加新票价</h3>
+            <form id="addPriceForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">票种名称 *</label>
+                    <input type="text" name="ticket_type" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">价格 *</label>
+                    <input type="number" name="price" step="0.01" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">描述</label>
+                    <textarea name="description" rows="3"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">旺季价格</label>
+                        <input type="number" name="peak_season_price" step="0.01"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">淡季价格</label>
+                        <input type="number" name="off_season_price" step="0.01"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
+                    </div>
+                </div>
+            </form>
+            <div class="flex justify-end space-x-3 mt-6">
+                <button type="button" onclick="closeAddPriceModal()"
+                    class="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 transition">
+                    取消
+                </button>
+                <button type="button" onclick="submitAddPrice()"
+                    class="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 transition">
+                    添加
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加通知模态框 -->
+    <div id="addNotificationModal"
+        class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-50 modal-backdrop">
+        <div class="bg-white rounded-2xl p-8 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+            <h3 class="text-2xl font-bold gradient-text mb-6">📢 发布新通知</h3>
+            <form id="addNotificationForm" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">通知标题 *</label>
+                    <input type="text" name="title" required maxlength="200"
+                        class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                        placeholder="例如：今日雨天提醒">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">通知内容 *</label>
+                    <textarea name="content" required rows="4"
+                        class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                        placeholder="请输入通知的详细内容..."></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">通知类型 *</label>
+                        <select name="type" required
+                            class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all">
+                            <option value="general">一般通知</option>
+                            <option value="weather">天气通知</option>
+                            <option value="event">活动通知</option>
+                            <option value="emergency">紧急通知</option>
+                            <option value="promotion">促销通知</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">优先级 *</label>
+                        <select name="priority" required
+                            class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all">
+                            <option value="normal">普通</option>
+                            <option value="low">低</option>
+                            <option value="high">重要</option>
+                            <option value="urgent">紧急</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">发布时间</label>
+                        <input type="datetime-local" name="publish_time"
+                            class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all">
+                        <p class="text-xs text-gray-500 mt-1">留空则立即发布</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">过期时间</label>
+                        <input type="datetime-local" name="expire_time"
+                            class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all">
+                        <p class="text-xs text-gray-500 mt-1">留空则长期有效</p>
+                    </div>
+                </div>
+            </form>
+            <div class="flex justify-end space-x-4 mt-8">
+                <button type="button" onclick="closeAddNotificationModal()"
+                    class="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-300 transition-all">
+                    取消
+                </button>
+                <button type="button" onclick="submitAddNotification()"
+                    class="btn-gradient text-white px-6 py-3 rounded-xl font-medium shadow-lg hover:shadow-2xl transition-all">
+                    📢 发布通知
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript代码 -->
+    <script>
+        // 全局变量
+        let adminToken = localStorage.getItem('adminToken');
+        let currentEditingAnimal = null;
+        let currentEditingPrice = null;
+
+        // 页面加载时检查登录状态
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!adminToken) {
+                window.location.href = 'admin-login.html';
+                return;
+            }
+            loadDashboardData();
+        });
+
+        // 加载仪表板数据
+        async function loadDashboardData() {
+            try {
+                // 加载统计数据
+                const statsResponse = await fetch('/api/admin/stats', {
+                    headers: { 'Authorization': `Bearer ${adminToken}` }
+                });
+                if (statsResponse.ok) {
+                    const statsResult = await statsResponse.json();
+                    if (statsResult.success) {
+                        updateStats(statsResult.data);
+                    }
+                }
+
+                // 加载动物列表
+                await loadAnimals();
+
+                // 加载票价列表
+                await loadPrices();
+
+                // 加载订单列表
+                await loadOrders();
+
+                // 加载通知列表
+                await loadNotifications();
+
+            } catch (error) {
+                console.error('加载仪表板数据失败:', error);
+                showNotification('加载数据失败，请刷新页面重试', 'error');
+            }
+        }
+
+        // 更新统计数据
+        function updateStats(data) {
+            document.getElementById('animalCount').textContent = data.totalAnimals;
+            document.getElementById('priceCount').textContent = data.totalPrices;
+            document.getElementById('userCount').textContent = data.totalUsers;
+            document.getElementById('orderCount').textContent = data.totalOrders;
+            document.getElementById('todayOrders').textContent = data.todayOrders;
+        }
+
+        // 加载动物列表
+        async function loadAnimals() {
+            try {
+                const response = await fetch('/api/animals');
+                const result = await response.json();
+                if (result.success) {
+                    displayAnimals(result.data);
+                }
+            } catch (error) {
+                console.error('加载动物数据失败:', error);
+            }
+        }
+
+        // 显示动物列表
+        function displayAnimals(animals) {
+            const container = document.getElementById('animalsList');
+            if (animals.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-4">暂无动物数据</div>';
+                return;
+            }
+
+            container.innerHTML = animals.map(animal => `
+                <div class="border rounded-lg p-4 hover:shadow-md transition">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-lg">${animal.name}</h4>
+                            <p class="text-sm text-gray-600">${animal.scientific_name || '暂无学名'}</p>
+                            <p class="text-sm text-gray-500 mt-1">${animal.category}</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="editAnimal(${animal.id})" class="text-blue-500 hover:text-blue-700">
+                                编辑
+                            </button>
+                            <button onclick="deleteAnimal(${animal.id})" class="text-red-500 hover:text-red-700">
+                                删除
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 加载票价列表
+        async function loadPrices() {
+            try {
+                const response = await fetch('/api/prices');
+                const result = await response.json();
+                if (result.success) {
+                    displayPrices(result.data);
+                }
+            } catch (error) {
+                console.error('加载票价数据失败:', error);
+            }
+        }
+
+        // 显示票价列表
+        function displayPrices(prices) {
+            const container = document.getElementById('pricesList');
+            if (prices.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-4">暂无票价数据</div>';
+                return;
+            }
+
+            container.innerHTML = prices.map(price => `
+                <div class="border rounded-lg p-4 hover:shadow-md transition">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold">${price.ticket_type}</h4>
+                            <p class="text-lg text-green-600 font-bold">¥${price.price}</p>
+                            <p class="text-sm text-gray-500">${price.description || '暂无描述'}</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="editPrice(${price.id})" class="text-blue-500 hover:text-blue-700">
+                                编辑
+                            </button>
+                            <button onclick="deletePrice(${price.id})" class="text-red-500 hover:text-red-700">
+                                删除
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 加载订单列表
+        async function loadOrders() {
+            try {
+                const response = await fetch('/api/orders');
+                const result = await response.json();
+                if (result.success) {
+                    displayOrders(result.data);
+                }
+            } catch (error) {
+                console.error('加载订单数据失败:', error);
+            }
+        }
+
+        // 显示订单列表
+        function displayOrders(orders) {
+            const container = document.getElementById('ordersList');
+            if (orders.length === 0) {
+                container.innerHTML = '<tr><td colspan="6" class="px-6 py-4 text-center text-gray-500">暂无订单数据</td></tr>';
+                return;
+            }
+
+            container.innerHTML = orders.map(order => `
+                <tr class="table-row">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${order.order_number}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${order.ticket_type}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${order.quantity}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-green-600">¥${order.total_price}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(order.status)}">
+                            ${getStatusText(order.status)}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="viewOrderDetails(${order.id})" class="text-blue-500 hover:text-blue-700 mr-2">
+                            查看
+                        </button>
+                        <button onclick="updateOrderStatus(${order.id}, '${order.status}')" class="text-green-500 hover:text-green-700">
+                            更新状态
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 获取状态颜色
+        function getStatusColor(status) {
+            switch (status) {
+                case 'paid': return 'bg-green-100 text-green-800';
+                case 'pending': return 'bg-yellow-100 text-yellow-800';
+                case 'cancelled': return 'bg-red-100 text-red-800';
+                case 'completed': return 'bg-blue-100 text-blue-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        // 获取状态文本
+        function getStatusText(status) {
+            switch (status) {
+                case 'paid': return '已支付';
+                case 'pending': return '待支付';
+                case 'cancelled': return '已取消';
+                case 'completed': return '已完成';
+                default: return '未知';
+            }
+        }
+
+        // 模态框控制
+        function showAddAnimalModal() {
+            document.getElementById('addAnimalModal').classList.remove('hidden');
+            document.getElementById('addAnimalModal').classList.add('flex');
+        }
+
+        function closeAddAnimalModal() {
+            document.getElementById('addAnimalModal').classList.add('hidden');
+            document.getElementById('addAnimalModal').classList.remove('flex');
+            document.getElementById('addAnimalForm').reset();
+        }
+
+        function showAddPriceModal() {
+            document.getElementById('addPriceModal').classList.remove('hidden');
+            document.getElementById('addPriceModal').classList.add('flex');
+        }
+
+        function closeAddPriceModal() {
+            document.getElementById('addPriceModal').classList.add('hidden');
+            document.getElementById('addPriceModal').classList.remove('flex');
+            document.getElementById('addPriceForm').reset();
+        }
+
+        // 提交添加动物
+        async function submitAddAnimal() {
+            const form = document.getElementById('addAnimalForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch('/api/admin/animals', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${adminToken}`
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('动物添加成功！', 'success');
+                    closeAddAnimalModal();
+                    loadAnimals(); // 重新加载动物列表
+                } else {
+                    showNotification(result.message || '添加失败', 'error');
+                }
+            } catch (error) {
+                console.error('添加动物失败:', error);
+                showNotification('添加动物失败', 'error');
+            }
+        }
+
+        // 提交添加票价
+        async function submitAddPrice() {
+            const form = document.getElementById('addPriceForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch('/api/admin/prices', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${adminToken}`
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('票价添加成功！', 'success');
+                    closeAddPriceModal();
+                    loadPrices(); // 重新加载票价列表
+                } else {
+                    showNotification(result.message || '添加失败', 'error');
+                }
+            } catch (error) {
+                console.error('添加票价失败:', error);
+                showNotification('添加票价失败', 'error');
+            }
+        }
+
+        // 删除动物
+        async function deleteAnimal(id) {
+            if (!confirm('确定要删除这个动物吗？此操作不可恢复。')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/animals/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('动物删除成功！', 'success');
+                    loadAnimals(); // 重新加载动物列表
+                    loadDashboardData(); // 重新加载统计数据
+                } else {
+                    showNotification(result.message || '删除失败', 'error');
+                }
+            } catch (error) {
+                console.error('删除动物失败:', error);
+                showNotification('删除动物失败', 'error');
+            }
+        }
+
+        // 编辑动物
+        async function editAnimal(id) {
+            try {
+                const response = await fetch(`/api/animals`);
+                const result = await response.json();
+                if (result.success) {
+                    const animal = result.data.find(a => a.id == id);
+                    if (animal) {
+                        // 填充表单数据
+                        document.getElementById('editAnimalId').value = animal.id;
+                        document.getElementById('editAnimalName').value = animal.name || '';
+                        document.getElementById('editAnimalScientificName').value = animal.scientific_name || '';
+                        document.getElementById('editAnimalCategory').value = animal.category || '';
+                        document.getElementById('editAnimalHabitat').value = animal.habitat || '';
+                        document.getElementById('editAnimalDiet').value = animal.diet || '';
+                        document.getElementById('editAnimalLifespan').value = animal.lifespan || '';
+                        document.getElementById('editAnimalConservationStatus').value = animal.conservation_status || '';
+                        document.getElementById('editAnimalImageUrl').value = animal.image_url || '';
+                        document.getElementById('editAnimalDescription').value = animal.description || '';
+                        document.getElementById('editAnimalStoryTitle').value = animal.story_title || '';
+                        document.getElementById('editAnimalStoryContent').value = animal.story_content || '';
+                        document.getElementById('editAnimalFunFacts').value = animal.fun_facts || '';
+                        document.getElementById('editAnimalCharacteristics').value = animal.characteristics || '';
+                        document.getElementById('editAnimalBehavior').value = animal.behavior || '';
+
+                        // 显示模态框
+                        document.getElementById('editAnimalModal').classList.remove('hidden');
+                        document.getElementById('editAnimalModal').classList.add('flex');
+
+                        // 清除之前的预览
+                        document.getElementById('editImagePreview').classList.add('hidden');
+                        document.getElementById('editAnimalImageFile').value = '';
+                    }
+                }
+            } catch (error) {
+                console.error('加载动物数据失败:', error);
+                showNotification('加载动物数据失败', 'error');
+            }
+        }
+
+        // 关闭编辑动物模态框
+        function closeEditAnimalModal() {
+            document.getElementById('editAnimalModal').classList.add('hidden');
+            document.getElementById('editAnimalModal').classList.remove('flex');
+            document.getElementById('editAnimalForm').reset();
+            document.getElementById('editImagePreview').classList.add('hidden');
+        }
+
+        // 提交编辑动物
+        async function submitEditAnimal() {
+            const form = document.getElementById('editAnimalForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            const animalId = data.id;
+
+            try {
+                // 更新动物信息
+                const response = await fetch(`/api/admin/animals/${animalId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${adminToken}`
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    // 检查是否有新图片上传
+                    const imageFileInput = document.getElementById('editAnimalImageFile');
+                    if (imageFileInput.files.length > 0) {
+                        // 上传新图片
+                        const imageFormData = new FormData();
+                        imageFormData.append('image', imageFileInput.files[0]);
+
+                        const imageResponse = await fetch(`/api/admin/animals/${animalId}/upload-image`, {
+                            method: 'POST',
+                            headers: {
+                                'Authorization': `Bearer ${adminToken}`
+                            },
+                            body: imageFormData
+                        });
+
+                        const imageResult = await imageResponse.json();
+                        if (!imageResult.success) {
+                            showNotification('动物信息更新成功，但图片上传失败: ' + imageResult.message, 'error');
+                            closeEditAnimalModal();
+                            loadAnimals();
+                            return;
+                        }
+                    }
+
+                    showNotification('动物信息更新成功！', 'success');
+                    closeEditAnimalModal();
+                    loadAnimals(); // 重新加载动物列表
+                } else {
+                    showNotification(result.message || '更新失败', 'error');
+                }
+            } catch (error) {
+                console.error('更新动物失败:', error);
+                showNotification('更新动物失败', 'error');
+            }
+        }
+
+        // 图片预览功能
+        document.getElementById('editAnimalImageFile').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('editImagePreviewImg').src = e.target.result;
+                    document.getElementById('editImagePreview').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 删除票价
+        async function deletePrice(id) {
+            if (!confirm('确定要删除这个票价吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/prices/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${adminToken}`
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('票价删除成功！', 'success');
+                    loadPrices(); // 重新加载票价列表
+                    loadDashboardData(); // 重新加载统计数据
+                } else {
+                    showNotification(result.message || '删除失败', 'error');
+                }
+            } catch (error) {
+                console.error('删除票价失败:', error);
+                showNotification('删除票价失败', 'error');
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                // 使用全局退出函数确保完整清理
+                if (window.BeijingZoo && window.BeijingZoo.globalLogout) {
+                    window.BeijingZoo.globalLogout();
+                } else if (window.AuthManager && window.AuthManager.logoutAll) {
+                    window.AuthManager.logoutAll();
+                    window.AuthManager.showNotification('已成功退出管理员账号', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'admin-login.html';
+                    }, 1000);
+                } else {
+                    // 降级处理，清理关键数据
+                    localStorage.removeItem('adminToken');
+                    localStorage.removeItem('adminUser');
+                    localStorage.removeItem('adminId');
+                    localStorage.removeItem('isAdmin');
+                    window.location.href = 'admin-login.html';
+                }
+            }
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 ${type === 'success' ? 'bg-green-500 text-white' :
+                type === 'error' ? 'bg-red-500 text-white' :
+                    'bg-blue-500 text-white'
+                }`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // 点击模态框外部关闭
+        document.getElementById('addAnimalModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeAddAnimalModal();
+            }
+        });
+
+        document.getElementById('editAnimalModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeEditAnimalModal();
+            }
+        });
+
+        document.getElementById('addPriceModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeAddPriceModal();
+            }
+        });
+
+        // ========== 通知管理功能 ==========
+
+        // 加载通知列表
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/api/notifications');
+                const result = await response.json();
+                if (result.success) {
+                    displayNotifications(result.data);
+                }
+            } catch (error) {
+                console.error('加载通知数据失败:', error);
+                const container = document.getElementById('notificationsList');
+                if (container) {
+                    container.innerHTML = '<div class="text-center text-gray-500 py-8">加载通知失败</div>';
+                }
+            }
+        }
+
+        // 显示通知列表
+        function displayNotifications(notifications) {
+            const container = document.getElementById('notificationsList');
+            if (!container) return;
+
+            if (notifications.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 py-8">暂无通知数据</div>';
+                return;
+            }
+
+            const priorityColors = {
+                urgent: 'bg-red-100 text-red-800 border-red-200',
+                high: 'bg-orange-100 text-orange-800 border-orange-200',
+                normal: 'bg-blue-100 text-blue-800 border-blue-200',
+                low: 'bg-gray-100 text-gray-800 border-gray-200'
+            };
+
+            const typeColors = {
+                weather: 'border-l-4 border-l-blue-500 bg-blue-50',
+                event: 'border-l-4 border-l-purple-500 bg-purple-50',
+                emergency: 'border-l-4 border-l-red-500 bg-red-50',
+                promotion: 'border-l-4 border-l-yellow-500 bg-yellow-50',
+                general: 'border-l-4 border-l-gray-500 bg-gray-50'
+            };
+
+            container.innerHTML = notifications.map(notif => `
+                <div class="border-2 rounded-xl p-5 hover:shadow-xl transition-all duration-300 ${typeColors[notif.type] || 'bg-white'}">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <h4 class="font-bold text-xl gradient-text">${notif.title}</h4>
+                                <span class="px-3 py-1 text-xs font-medium rounded-full border-2 ${priorityColors[notif.priority] || 'bg-gray-100'}">${getPriorityText(notif.priority)}</span>
+                                <span class="px-3 py-1 text-xs font-medium rounded-full bg-gradient-to-r from-purple-100 to-pink-100 text-purple-700 border border-purple-200">${getTypeText(notif.type)}</span>
+                            </div>
+                            <p class="text-sm text-gray-700 mb-3 leading-relaxed">${notif.content}</p>
+                            <div class="text-xs text-gray-500 flex items-center space-x-4">
+                                <span class="flex items-center">
+                                    <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"></path>
+                                    </svg>
+                                    发布: ${formatNotifDate(notif.publish_time)}
+                                </span>
+                                ${notif.expire_time ? `<span class="flex items-center text-orange-600">⏰ 过期: ${formatNotifDate(notif.expire_time)}</span>` : '<span class="text-green-600">✓ 长期有效</span>'}
+                            </div>
+                        </div>
+                        <div class="flex space-x-2 ml-4">
+                            <button onclick="deleteNotification(${notif.id})" class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition-all hover:scale-110">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 获取优先级文本
+        function getPriorityText(priority) {
+            const texts = { urgent: '🚨 紧急', high: '⚠️ 重要', normal: '📌 普通', low: '💬 低' };
+            return texts[priority] || priority;
+        }
+
+        // 获取类型文本
+        function getTypeText(type) {
+            const texts = { weather: '🌤️ 天气', event: '🎉 活动', emergency: '🚨 紧急', promotion: '🎁 促销', general: '📢 一般' };
+            return texts[type] || type;
+        }
+
+        // 格式化日期
+        function formatNotifDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            const now = new Date();
+            const diff = now - date;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+            if (days === 0) return '今天 ' + date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+            if (days === 1) return '昨天 ' + date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+            return date.toLocaleDateString('zh-CN') + ' ' + date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // 显示添加通知模态框
+        function showAddNotificationModal() {
+            const modal = document.getElementById('addNotificationModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        // 关闭添加通知模态框
+        function closeAddNotificationModal() {
+            const modal = document.getElementById('addNotificationModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                const form = document.getElementById('addNotificationForm');
+                if (form) form.reset();
+            }
+        }
+
+        // 提交添加通知
+        async function submitAddNotification() {
+            const form = document.getElementById('addNotificationForm');
+            if (!form) return;
+
+            const formData = new FormData(form);
+            const data = {
+                title: formData.get('title'),
+                content: formData.get('content'),
+                type: formData.get('type'),
+                priority: formData.get('priority'),
+                publish_time: formData.get('publish_time') || new Date().toISOString(),
+                expire_time: formData.get('expire_time') || null,
+                created_by: 1,
+                status: 'published'
+            };
+
+            try {
+                const response = await fetch('/api/notifications', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${adminToken}`
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('✅ 通知发布成功！用户可在通知页面查看', 'success');
+                    closeAddNotificationModal();
+                    loadNotifications();
+                } else {
+                    showNotification('❌ ' + (result.message || '发布失败'), 'error');
+                }
+            } catch (error) {
+                console.error('发布通知失败:', error);
+                showNotification('❌ 发布通知失败，请检查网络连接', 'error');
+            }
+        }
+
+        // 删除通知
+        async function deleteNotification(id) {
+            if (!confirm('🗑️ 确定要删除这条通知吗？\n\n此操作不可恢复，删除后用户将无法看到这条通知。')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/notifications/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${adminToken}` }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showNotification('✅ 通知删除成功！', 'success');
+                    loadNotifications();
+                } else {
+                    showNotification('❌ ' + (result.message || '删除失败'), 'error');
+                }
+            } catch (error) {
+                console.error('删除通知失败:', error);
+                showNotification('❌ 删除通知失败', 'error');
+            }
+        }
+
+        // 点击模态框外部关闭通知模态框
+        const notifModal = document.getElementById('addNotificationModal');
+        if (notifModal) {
+            notifModal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    closeAddNotificationModal();
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

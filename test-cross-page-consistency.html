@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跨页面一致性测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .pass { color: green; font-weight: bold; }
+        .fail { color: red; font-weight: bold; }
+        .warning { color: orange; font-weight: bold; }
+        button { margin: 5px; padding: 8px 16px; cursor: pointer; }
+        .comparison { display: flex; gap: 20px; }
+        .comparison div { flex: 1; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h1>Index.html vs Profile.html 跨页面一致性测试</h1>
+
+    <div class="test-section">
+        <h2>测试环境准备</h2>
+        <button onclick="setupTestEnvironment()">设置测试环境</button>
+        <button onclick="clearAllData()">清除所有数据</button>
+        <button onclick="simulateLogin()">模拟登录状态</button>
+        <div id="envStatus"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>认证对象对比</h2>
+        <div class="comparison">
+            <div>
+                <h3>Index.html 使用的对象</h3>
+                <div id="indexAuthObjects"></div>
+            </div>
+            <div>
+                <h3>Profile.html 使用的对象</h3>
+                <div id="profileAuthObjects"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>登录状态检测对比</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>检测方法</th>
+                    <th>Index.html 结果</th>
+                    <th>Profile.html 结果</th>
+                    <th>一致性</th>
+                </tr>
+            </thead>
+            <tbody id="loginComparison">
+            </tbody>
+        <table>
+    </div>
+
+    <div class="test-section">
+        <h2>用户数据获取对比</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>数据项</th>
+                    <th>Index.html 方式</th>
+                    <th>Profile.html 方式</th>
+                    <th>差异</th>
+                </tr>
+            </thead>
+            <tbody id="dataComparison">
+            </tbody>
+        <table>
+    </div>
+
+    <div class="test-section">
+        <h2>问题识别</h2>
+        <div id="issuesFound"></div>
+    </div>
+
+    <!-- 加载相关脚本 -->
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/main.js"></script>
+
+    <script>
+        function setupTestEnvironment() {
+            // 检查加载的对象
+            document.getElementById('envStatus').innerHTML = `
+                <div>UserAuth 对象: ${window.UserAuth ? '<span class="pass">已加载</span>' : '<span class="fail">未加载</span>'}</div>
+                <div>AuthManager 对象: ${window.AuthManager ? '<span class="pass">已加载</span>' : '<span class="fail">未加载</span>'}</div>
+                <div>BeijingZoo 对象: ${window.BeijingZoo ? '<span class="pass">已加载</span>' : '<span class="fail">未加载</span>'}</div>
+            `;
+        }
+
+        function clearAllData() {
+            const keys = [
+                'authToken', 'userId', 'userName', 'currentUser', 'userToken',
+                'userEmail', 'userPhone', 'userData', 'userOrders', 'favorites',
+                'userPreferences', 'isAdmin', 'adminToken', 'adminUser', 'adminId'
+            ];
+            keys.forEach(key => localStorage.removeItem(key));
+            sessionStorage.clear();
+            alert('已清除所有数据');
+            setupTestEnvironment();
+        }
+
+        function simulateLogin() {
+            const mockUser = {
+                id: 'test123',
+                username: '测试用户',
+                email: 'test@example.com',
+                phone: '13800138000',
+                isAdmin: false
+            };
+
+            localStorage.setItem('authToken', 'mock_token_123');
+            localStorage.setItem('userId', 'test123');
+            localStorage.setItem('userName', '测试用户');
+            localStorage.setItem('currentUser', JSON.stringify(mockUser));
+            localStorage.setItem('userToken', 'mock_token_123');
+            localStorage.setItem('userEmail', 'test@example.com');
+            localStorage.setItem('userPhone', '13800138000');
+            localStorage.setItem('isAdmin', 'false');
+
+            alert('已模拟登录状态');
+            runComparisonTests();
+        }
+
+        function runComparisonTests() {
+            compareAuthObjects();
+            compareLoginDetection();
+            compareDataAccess();
+            identifyIssues();
+        }
+
+        function compareAuthObjects() {
+            // Index.html 使用的对象
+            const indexObjects = {
+                'UserAuth': !!window.UserAuth,
+                'UserAuth.getCurrentUser': window.UserAuth && typeof window.UserAuth.getCurrentUser === 'function',
+                'UserAuth.isUserLoggedIn': window.UserAuth && typeof window.UserAuth.isUserLoggedIn === 'function',
+                'UserAuth.logoutAll': window.UserAuth && typeof window.UserAuth.logoutAll === 'function'
+            };
+
+            // Profile.html 使用的对象
+            const profileObjects = {
+                'AuthManager': !!window.AuthManager,
+                'AuthManager.getCurrentUser': window.AuthManager && typeof window.AuthManager.getCurrentUser === 'function',
+                'AuthManager.isUserLoggedIn': window.AuthManager && typeof window.AuthManager.isUserLoggedIn === 'function',
+                'AuthManager.logoutAll': window.AuthManager && typeof window.AuthManager.logoutAll === 'function'
+            };
+
+            let html1 = '';
+            for (let [key, value] of Object.entries(indexObjects)) {
+                html1 += `<div>${key}: ${value ? '<span class="pass">✓</span>' : '<span class="fail">✗</span>'}</div>`;
+            }
+
+            let html2 = '';
+            for (let [key, value] of Object.entries(profileObjects)) {
+                html2 += `<div>${key}: ${value ? '<span class="pass">✓</span>' : '<span class="fail">✗</span>'}</div>`;
+            }
+
+            document.getElementById('indexAuthObjects').innerHTML = html1;
+            document.getElementById('profileAuthObjects').innerHTML = html2;
+        }
+
+        function compareLoginDetection() {
+            const tbody = document.getElementById('loginComparison');
+
+            // 模拟 index.html 的检测
+            const indexUser = window.UserAuth ? window.UserAuth.getCurrentUser() : null;
+            const indexIsLoggedIn = !!indexUser;
+
+            // 模拟 profile.html 的检测
+            const profileCheckLogin = () => {
+                if (window.AuthManager && typeof window.AuthManager.isUserLoggedIn === 'function') {
+                    return window.AuthManager.isUserLoggedIn();
+                }
+
+                const userId = localStorage.getItem('userId');
+                const userName = localStorage.getItem('userName');
+                const userToken = localStorage.getItem('userToken');
+                const authToken = localStorage.getItem('authToken');
+                const currentUser = localStorage.getItem('currentUser');
+
+                return !!(userId && (userName || userToken || authToken || currentUser));
+            };
+
+            const profileIsLoggedIn = profileCheckLogin();
+
+            tbody.innerHTML = `
+                <tr>
+                    <td>getCurrentUser()</td>
+                    <td>${indexUser ? JSON.stringify(indexUser) : 'null'}</td>
+                    <td>${window.AuthManager && window.AuthManager.getCurrentUser() ? '使用 AuthManager' : '降级到 localStorage'}</td>
+                    <td>${indexUser ? '<span class="warning">不同</span>' : '<span class="pass">一致</span>'}</td>
+                </tr>
+                <tr>
+                    <td>登录状态</td>
+                    <td>${indexIsLoggedIn}</td>
+                    <td>${profileIsLoggedIn}</td>
+                    <td>${indexIsLoggedIn === profileIsLoggedIn ? '<span class="pass">一致</span>' : '<span class="fail">不一致</span>'}</td>
+                </tr>
+            `;
+        }
+
+        function compareDataAccess() {
+            const tbody = document.getElementById('dataComparison');
+
+            // Index.html 方式
+            const indexUser = window.UserAuth ? window.UserAuth.getCurrentUser() : null;
+
+            // Profile.html 方式
+            let profileUser = null;
+            if (window.AuthManager && typeof window.AuthManager.getCurrentUser === 'function') {
+                profileUser = window.AuthManager.getCurrentUser();
+            } else {
+                const userId = localStorage.getItem('userId');
+                const userName = localStorage.getItem('userName');
+                const userEmail = localStorage.getItem('userEmail');
+                const userPhone = localStorage.getItem('userPhone');
+
+                if (userId && userName) {
+                    profileUser = {
+                        id: userId,
+                        name: userName,
+                        email: userEmail || '',
+                        phone: userPhone || ''
+                    };
+                }
+            }
+
+            tbody.innerHTML = `
+                <tr>
+                    <td>用户ID</td>
+                    <td>${indexUser ? indexUser.id : 'null'}</td>
+                    <td>${profileUser ? profileUser.id : 'null'}</td>
+                    <td>${(indexUser?.id === profileUser?.id) ? '<span class="pass">相同</span>' : '<span class="fail">不同</span>'}</td>
+                </tr>
+                <tr>
+                    <td>用户名</td>
+                    <td>${indexUser ? indexUser.username : 'null'}</td>
+                    <td>${profileUser ? profileUser.name : 'null'}</td>
+                    <td>${(indexUser?.username === profileUser?.name) ? '<span class="pass">相同</span>' : '<span class="warning">字段名不同</span>'}</td>
+                </tr>
+                <tr>
+                    <td>邮箱</td>
+                    <td>${indexUser ? indexUser.email : 'null'}</td>
+                    <td>${profileUser ? profileUser.email : 'null'}</td>
+                    <td>${(indexUser?.email === profileUser?.email) ? '<span class="pass">相同</span>' : '<span class="fail">不同</span>'}</td>
+                </tr>
+            `;
+        }
+
+        function identifyIssues() {
+            const issuesDiv = document.getElementById('issuesFound');
+            let issues = [];
+
+            // 检查认证对象不一致
+            if (!window.UserAuth && !window.AuthManager) {
+                issues.push('<li><strong>严重问题</strong>: 两个页面都没有可用的认证管理对象</li>');
+            } else if (window.UserAuth && !window.AuthManager) {
+                issues.push('<li><strong>问题</strong>: Profile页面尝试使用不存在的 AuthManager 对象</li>');
+            } else if (!window.UserAuth && window.AuthManager) {
+                issues.push('<li><strong>问题</strong>: Index页面尝试使用不存在的 UserAuth 对象</li>');
+            }
+
+            // 检查用户数据字段差异
+            const indexUser = window.UserAuth ? window.UserAuth.getCurrentUser() : null;
+            if (indexUser) {
+                if (indexUser.hasOwnProperty('username') && !indexUser.hasOwnProperty('name')) {
+                    issues.push('<li><strong>字段差异</strong>: Index使用 "username"，Profile使用 "name"</li>');
+                }
+            }
+
+            // 检查退出登录逻辑差异
+            issues.push('<li><strong>逻辑差异</strong>: Index和Profile有不同的退出登录清理逻辑</li>');
+
+            // 检查数据加载方式
+            issues.push('<li><strong>数据加载差异</strong>: Index直接从localStorage读取，Profile尝试数据库连接</li>');
+
+            if (issues.length === 0) {
+                issues.push('<li><span class="pass">未发现明显问题</span></li>');
+            }
+
+            issuesDiv.innerHTML = `<h3>发现的问题：</h3>
+                <ul>${issues.join('')}</ul>
+                <h4>建议修复方案：</h4>
+                <ol>
+                    <li>统一使用 window.UserAuth 作为认证管理对象</li>
+                    <li>标准化用户数据字段命名（username vs name）</li>
+                    <li>统一退出登录逻辑和数据清理流程</li>
+                    <li>统一用户数据加载和缓存策略</li>
+                    <li>确保导航栏用户状态在所有页面一致更新</li>
+                </ol>`;
+        }
+
+        // 页面加载时自动运行测试
+        window.onload = function() {
+            setupTestEnvironment();
+            runComparisonTests();
+        };
+    </script>
+</body>
+</html>

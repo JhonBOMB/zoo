@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录状态检测</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-2xl mx-auto">
+        <h1 class="text-3xl font-bold text-center mb-8">登录状态检测工具</h1>
+
+        <div class="bg-white p-6 rounded-lg shadow mb-6">
+            <h2 class="text-xl font-semibold mb-4">当前状态</h2>
+            <div id="statusDisplay" class="text-lg font-medium"></div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-6">
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold mb-4">LocalStorage 数据</h3>
+                <div id="localStorageData" class="text-sm space-y-2"></div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold mb-4">认证测试结果</h3>
+                <div id="authTestResults" class="text-sm space-y-2"></div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow mb-6">
+            <h3 class="text-lg font-semibold mb-4">快速操作</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <button id="simulateLogin" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                    模拟登录张三
+                </button>
+                <button id="simulateAdmin" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+                    模拟管理员登录
+                </button>
+                <button id="clearAuth" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+                    清除认证数据
+                </button>
+                <button id="refreshDisplay" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+                    刷新显示
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">模拟导航栏</h3>
+            <div class="p-4 bg-gray-50 rounded">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">模拟主页导航栏:</span>
+                    <div id="mockNavbar" class="flex items-center space-x-2 p-2 bg-white border rounded">
+                        <!-- 动态内容 -->
+                    </div>
+                </div>
+            </div>
+            <p class="text-sm text-gray-600 mt-2">这个区域模拟了 index.html 中的用户界面</p>
+        </div>
+
+        <div class="bg-yellow-50 p-4 rounded-lg mt-6">
+            <h3 class="text-lg font-semibold text-yellow-800 mb-2">调试信息</h3>
+            <div id="debugInfo" class="text-sm text-yellow-700 font-mono"></div>
+        </div>
+    </div>
+
+    <script src="scripts/auth.js"></script>
+    <script>
+        // 更新状态显示
+        function updateStatus() {
+            const user = window.UserAuth ? window.UserAuth.getCurrentUser() : null;
+            const isLoggedIn = window.UserAuth ? window.UserAuth.isUserLoggedIn() : false;
+            const statusDiv = document.getElementById('statusDisplay');
+
+            if (isLoggedIn && user) {
+                statusDiv.className = 'text-green-600 text-lg font-medium';
+                statusDiv.innerHTML = `
+                    <div class="flex items-center">
+                        <span class="w-3 h-3 bg-green-500 rounded-full mr-2"></span>
+                        ✅ 已登录 - ${user.username || '用户'}
+                        ${user.isAdmin ? '<span class="ml-2 text-xs bg-red-500 text-white px-2 py-1 rounded">管理员</span>' : ''}
+                    </div>
+                `;
+            } else {
+                statusDiv.className = 'text-red-600 text-lg font-medium';
+                statusDiv.innerHTML = `
+                    <div class="flex items-center">
+                        <span class="w-3 h-3 bg-red-500 rounded-full mr-2"></span>
+                        ❌ 未登录
+                    </div>
+                `;
+            }
+        }
+
+        // 显示LocalStorage数据
+        function displayLocalStorageData() {
+            const container = document.getElementById('localStorageData');
+            container.innerHTML = '';
+
+            const keys = ['authToken', 'userId', 'userName', 'userToken', 'currentUser', 'isAdmin'];
+
+            keys.forEach(key => {
+                const value = localStorage.getItem(key);
+                const div = document.createElement('div');
+                div.className = 'flex justify-between py-1 border-b border-gray-100';
+
+                let displayValue = value;
+                if (key === 'currentUser' && value) {
+                    try {
+                        const userData = JSON.parse(value);
+                        displayValue = `${userData.username || '未知用户'} (${userData.email || '无邮箱'})`;
+                    } catch (e) {
+                        displayValue = '数据格式错误';
+                    }
+                } else if (value && value.length > 20) {
+                    displayValue = value.substring(0, 20) + '...';
+                }
+
+                div.innerHTML = `
+                    <span class="font-medium">${key}:</span>
+                    <span class="${value ? 'text-green-600' : 'text-red-400'}">
+                        ${value ? displayValue : 'null'}
+                    </span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // 测试认证函数
+        function testAuthFunctions() {
+            const container = document.getElementById('authTestResults');
+            container.innerHTML = '';
+
+            try {
+                // 测试 isUserLoggedIn
+                const isLoggedIn = window.UserAuth.isUserLoggedIn();
+                addTestResult('isUserLoggedIn()', isLoggedIn, isLoggedIn ? '用户已登录' : '用户未登录');
+
+                // 测试 getCurrentUser
+                const currentUser = window.UserAuth.getCurrentUser();
+                addTestResult('getCurrentUser()', currentUser !== null, currentUser ? `用户名: ${currentUser.username || '未知'}` : '无用户数据');
+
+                // 检查各个存储项
+                const token = localStorage.getItem('authToken');
+                addTestResult('authToken 存在', !!token, token ? 'Token 已设置' : 'Token 缺失');
+
+                const userId = localStorage.getItem('userId');
+                addTestResult('userId 存在', !!userId, userId ? `ID: ${userId}` : '用户ID 缺失');
+
+                const userToken = localStorage.getItem('userToken');
+                addTestResult('userToken 存在', !!userToken, userToken ? '用户Token已设置' : '用户Token缺失');
+
+                const currentUserData = localStorage.getItem('currentUser');
+                addTestResult('currentUser 存在', !!currentUserData, currentUserData ? '用户数据已设置' : '用户数据缺失');
+
+                // 检查登录条件
+                const hasTokenAndUser = !!(token && currentUserData);
+                addTestResult('登录条件检查 (token + currentUser)', hasTokenAndUser, hasTokenAndUser ? '满足登录条件' : '不满足登录条件');
+
+            } catch (error) {
+                addDebugInfo('认证函数测试失败: ' + error.message);
+            }
+        }
+
+        // 添加测试结果
+        function addTestResult(testName, success, message) {
+            const container = document.getElementById('authTestResults');
+            const div = document.createElement('div');
+            div.className = `flex justify-between py-1 border-b border-gray-100 ${success ? 'text-green-600' : 'text-red-600'}`;
+            div.innerHTML = `
+                <span>${testName}:</span>
+                <span>${success ? '✅ 通过' : '❌ 失败'} - ${message}</span>
+            `;
+            container.appendChild(div);
+        }
+
+        // 更新模拟导航栏
+        function updateMockNavbar() {
+            const container = document.getElementById('mockNavbar');
+            const user = window.UserAuth.getCurrentUser();
+            const isLoggedIn = window.UserAuth.isUserLoggedIn();
+
+            if (isLoggedIn && user) {
+                container.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <div class="w-6 h-6 rounded-full bg-green-500 flex items-center justify-center text-white text-xs font-bold">
+                            ${(user.username || '用').charAt(0).toUpperCase()}
+                        </div>
+                        <span class="text-sm text-gray-700">${user.username}</span>
+                        ${user.isAdmin ? '<span class="text-xs bg-red-500 text-white px-1 rounded">管</span>' : ''}
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs bg-gray-200 text-gray-600 px-2 py-1 rounded">登录</span>
+                        <span class="text-xs bg-green-500 text-white px-2 py-1 rounded">注册</span>
+                    </div>
+                `;
+            }
+        }
+
+        // 添加调试信息
+        function addDebugInfo(message) {
+            const debugDiv = document.getElementById('debugInfo');
+            const timestamp = new Date().toLocaleTimeString();
+            debugDiv.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+        }
+
+        // 模拟张三登录
+        document.getElementById('simulateLogin').addEventListener('click', function() {
+            try {
+                addDebugInfo('开始模拟张三登录...');
+
+                const mockUser = {
+                    id: 2,
+                    username: 'zhangsan',
+                    email: 'zhangsan@example.com',
+                    isAdmin: false
+                };
+
+                localStorage.setItem('currentUser', JSON.stringify(mockUser));
+                localStorage.setItem('userId', '2');
+                localStorage.setItem('userName', 'zhangsan');
+                localStorage.setItem('isAdmin', 'false');
+                localStorage.setItem('authToken', 'mock_token_zhangsan');
+                localStorage.setItem('userToken', 'mock_user_token_zhangsan');
+
+                addDebugInfo('张三登录数据已设置');
+
+                // 延迟刷新显示，确保数据写入完成
+                setTimeout(() => {
+                    refreshDisplay();
+                    addDebugInfo('显示已刷新');
+                }, 100);
+
+            } catch (error) {
+                addDebugInfo('模拟登录失败: ' + error.message);
+            }
+        });
+
+        // 模拟管理员登录
+        document.getElementById('simulateAdmin').addEventListener('click', function() {
+            try {
+                addDebugInfo('开始模拟管理员登录...');
+
+                const mockAdmin = {
+                    id: 1,
+                    username: 'admin',
+                    email: 'admin@beijingzoo.com',
+                    isAdmin: true
+                };
+
+                localStorage.setItem('currentUser', JSON.stringify(mockAdmin));
+                localStorage.setItem('userId', '1');
+                localStorage.setItem('userName', 'admin');
+                localStorage.setItem('isAdmin', 'true');
+                localStorage.setItem('authToken', 'mock_token_admin');
+                localStorage.setItem('userToken', 'mock_user_token_admin');
+
+                addDebugInfo('管理员登录数据已设置');
+
+                setTimeout(() => {
+                    refreshDisplay();
+                    addDebugInfo('显示已刷新');
+                }, 100);
+
+            } catch (error) {
+                addDebugInfo('模拟管理员登录失败: ' + error.message);
+            }
+        });
+
+        // 清除认证数据
+        document.getElementById('clearAuth').addEventListener('click', function() {
+            try {
+                addDebugInfo('开始清除认证数据...');
+
+                const keys = ['authToken', 'userId', 'userName', 'userToken', 'currentUser', 'isAdmin'];
+                keys.forEach(key => {
+                    localStorage.removeItem(key);
+                    addDebugInfo(`已清除: ${key}`);
+                });
+
+                setTimeout(() => {
+                    refreshDisplay();
+                    addDebugInfo('显示已刷新');
+                }, 100);
+
+            } catch (error) {
+                addDebugInfo('清除数据失败: ' + error.message);
+            }
+        });
+
+        // 刷新显示
+        function refreshDisplay() {
+            addDebugInfo('开始刷新显示...');
+            updateStatus();
+            displayLocalStorageData();
+            testAuthFunctions();
+            updateMockNavbar();
+            addDebugInfo('显示刷新完成');
+        }
+
+        document.getElementById('refreshDisplay').addEventListener('click', refreshDisplay);
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            addDebugInfo('页面加载完成，开始初始化...');
+            addDebugInfo(`UserAuth 对象状态: ${!!window.UserAuth}`);
+            addDebugInfo(`当前登录状态: ${window.UserAuth ? window.UserAuth.isUserLoggedIn() : '未定义'}`);
+
+            refreshDisplay();
+
+            addDebugInfo('初始化完成');
+        });
+    </script>
+</body>
+</html>

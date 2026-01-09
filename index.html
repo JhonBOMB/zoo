@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北京动物园 - 百年园囿里，遇见万物生灵</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+
+<body class="bg-white" style="font-family: 'Noto Sans SC', sans-serif;">
+    <!-- Navigation Header -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 h-16 z-50 bg-transparent transition-all duration-300">
+        <div class="container mx-auto px-6 h-full flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <div
+                        class="w-8 h-8 flex items-center justify-center rounded-xl bg-white/80 shadow-sm backdrop-blur">
+                        <svg viewBox="0 0 40 40" class="w-8 h-8">
+                            <rect x="2" y="8" width="36" height="24" fill="none" stroke="#2E7D32" stroke-width="2" />
+                            <rect x="8" y="2" width="24" height="6" fill="none" stroke="#2E7D32" stroke-width="2" />
+                            <path d="M10 15 L30 15" stroke="#2E7D32" stroke-width="1" />
+                            <path d="M10 20 L30 20" stroke="#2E7D32" stroke-width="1" />
+                            <path d="M10 25 L30 25" stroke="#2E7D32" stroke-width="1" />
+                        </svg>
+                    </div>
+                    <span class="text-xl font-semibold"
+                        style="font-family: 'Noto Serif SC', serif; color: #2E7D32;">北京动物园</span>
+                </div>
+
+                <!-- Navigation Items -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link transition-colors duration-200">首页</a>
+                    <a href="animals.html" class="nav-link transition-colors duration-200">动物图鉴</a>
+                    <a href="map.html" class="nav-link transition-colors duration-200">园区地图</a>
+                    <a href="science.html" class="nav-link transition-colors duration-200">科普知识</a>
+                    <a href="tickets.html" class="nav-link transition-colors duration-200">购票预约</a>
+                    <a href="notifications.html" class="nav-link transition-colors duration-200">园区通知</a>
+                    <a href="profile.html" class="nav-link transition-colors duration-200">个人中心</a>
+                </div>
+            </div>
+
+            <!-- Right Side Actions -->
+            <div class="flex items-center space-x-3">
+                <!-- User Info (登录状态显示) -->
+                <div class="hidden md:flex items-center space-x-2 user-auth-section">
+                    <!-- 未登录状态 -->
+                    <div class="auth-guest flex items-center space-x-2">
+                        <a href="login.html"
+                            class="px-4 py-2 text-sm font-medium text-gray-700 hover:text-natural-green transition-colors duration-200 rounded-lg hover:bg-white/80 backdrop-blur border border-transparent hover:border-gray-200 login-button">
+                            登录
+                        </a>
+                        <a href="register.html"
+                            class="px-4 py-2 text-sm font-medium text-white bg-natural-green hover:bg-green-700 transition-all duration-200 rounded-lg shadow-sm hover:shadow-md">
+                            注册
+                        </a>
+                    </div>
+                    <!-- 已登录状态 -->
+                    <div class="auth-user hidden items-center space-x-3">
+                        <!-- 用户头像和菜单 -->
+                        <div class="relative group">
+                            <button
+                                class="flex items-center space-x-2 p-1 rounded-full hover:bg-white/80 backdrop-blur transition-all duration-200">
+                                <!-- 用户头像 -->
+                                <div
+                                    class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center overflow-hidden">
+                                    <img src="" alt="用户头像" class="user-avatar w-full h-full object-cover hidden">
+                                    <div
+                                        class="user-avatar-placeholder w-full h-full bg-green-500 flex items-center justify-center text-white font-bold text-sm">
+                                        <span class="user-avatar-text">用</span>
+                                    </div>
+                                </div>
+                                <!-- 用户名和状态 -->
+                                <div class="text-left hidden lg:block">
+                                    <div class="text-sm font-medium text-gray-700 user-name">用户名</div>
+                                    <div class="text-xs text-gray-500 user-status">在线</div>
+                                </div>
+                                <!-- 下拉箭头 -->
+                                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+
+                            <!-- 下拉菜单 -->
+                            <div
+                                class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                                <!-- 用户信息显示 -->
+                                <div class="px-4 py-3 border-b border-gray-100">
+                                    <div class="font-medium text-gray-900 user-menu-name">用户名</div>
+                                    <div class="text-sm text-gray-500 user-menu-email">user@example.com</div>
+                                    <span
+                                        class="admin-badge-menu inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 hidden mt-1">
+                                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                                clip-rule="evenodd"></path>
+                                        </svg>
+                                        管理员
+                                    </span>
+                                </div>
+
+                                <!-- 菜单选项 -->
+                                <div class="py-1">
+                                    <a href="profile.html"
+                                        class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                        <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z">
+                                            </path>
+                                        </svg>
+                                        个人中心
+                                    </a>
+                                    <a href="orders.html"
+                                        class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                        <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                            </path>
+                                        </svg>
+                                        我的订单
+                                    </a>
+                                    <a href="favorites.html"
+                                        class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                        <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                                            </path>
+                                        </svg>
+                                        我的收藏
+                                    </a>
+                                </div>
+
+                                <div class="border-t border-gray-100"></div>
+
+                                <div class="py-1">
+                                    <button
+                                        class="logout-button-menu flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                        <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                                            </path>
+                                        </svg>
+                                        退出登录
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="relative">
+                    <button id="searchBtn"
+                        class="p-2 rounded-full hover:bg-gray-100 transition-colors duration-200 bg-white/70 backdrop-blur border border-gray-100 shadow-sm">
+                        <svg class="w-5 h-5" style="color: #333333;" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                    <div id="searchBox"
+                        class="hidden absolute right-0 top-12 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-64">
+                        <input type="text" placeholder="搜索动物名称/场馆"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-16">
+        <!-- Hero Section -->
+        <section class="relative min-h-screen flex items-center justify-center overflow-hidden hero-section">
+            <div class="absolute inset-0">
+                <div
+                    class="w-full h-full bg-gradient-to-br from-green-900 via-emerald-800 to-green-700 flex items-center justify-center">
+                    <div class="text-white text-center opacity-10 hero-pattern">
+                        <svg class="w-32 h-32 mx-auto mb-4" viewBox="0 0 100 100" fill="currentColor">
+                            <path d="M50 10 L70 30 L70 70 L50 90 L30 70 L30 30 Z" />
+                            <circle cx="50" cy="50" r="20" />
+                        </svg>
+                        <p class="text-2xl">北京动物园正门牌坊</p>
+                    </div>
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/70"></div>
+                <!-- 装饰光晕 -->
+                <div class="hero-orbit hero-orbit-1"></div>
+                <div class="hero-orbit hero-orbit-2"></div>
+            </div>
+
+            <div class="relative z-10 text-center text-white px-4 max-w-3xl reveal-on-scroll">
+                <p class="text-sm md:text-base mb-6 tracking-[0.35em] text-white/80"
+                    style="font-family: 'Noto Serif SC', serif;">
+                    始于1906 · 北京动物园
+                </p>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-semibold mb-6 hero-title"
+                    style="font-family: 'Noto Serif SC', serif;">
+                    <span class="hero-title-line hero-title-line-primary">百年园囿</span>
+                    <span class="hero-title-line hero-title-line-secondary">遇见万物生灵</span>
+                </h1>
+                <p class="mb-10 text-base md:text-lg text-white/90 max-w-3xl mx-auto">
+                    在古都轴线之上 邂逅来自世界的珍稀动物 以城市的节奏 走进一座以自然为灵感的活体博物馆
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <button onclick="window.location.href='tickets.html'"
+                        class="px-8 py-3 rounded-full text-white font-medium shadow-xl hover:shadow-2xl transition-all duration-300 btn-hero-primary">
+                        立即购票
+                    </button>
+                    <button onclick="window.location.href='tickets.html#ocean'"
+                        class="px-8 py-3 rounded-full font-medium border border-white/70 bg-white/5 hover:bg-white hover:text-gray-900 transition-all duration-300 btn-hero-secondary">
+                        海洋馆预约
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Notifications Banner Section -->
+        <section id="notificationBanner" class="py-4 bg-gradient-to-r from-red-50 to-orange-50 border-y border-red-100"
+            style="display: none;">
+            <div class="container mx-auto px-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3 flex-1">
+                        <div class="flex-shrink-0">
+                            <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center space-x-2">
+                                <span id="notificationBadge"
+                                    class="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-medium">重要通知</span>
+                                <h3 id="notificationTitle" class="text-sm font-semibold text-gray-900 truncate">
+                                    正在加载通知...</h3>
+                            </div>
+                            <p id="notificationContent" class="text-sm text-gray-600 mt-1 line-clamp-1">请稍候...</p>
+                        </div>
+                    </div>
+                    <a href="notifications.html"
+                        class="ml-4 px-4 py-2 text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors flex-shrink-0">
+                        查看全部 →
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Core Functions Section -->
+        <section class="py-20 relative overflow-hidden" style="background-color: #F5F5F0;">
+            <div
+                class="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_top,_rgba(46,125,50,0.12),_transparent_55%),_radial-gradient(circle_at_bottom,_rgba(178,34,34,0.12),_transparent_55%)]">
+            </div>
+            <div class="container mx-auto px-4">
+                <div class="mb-10 text-center reveal-on-scroll">
+                    <p class="text-sm tracking-[0.3em] text-gray-500 mb-2">CORE EXPERIENCES</p>
+                    <h2 class="text-2xl md:text-3xl font-semibold mb-3" style="color: #333333;">探索北京动物园的一天</h2>
+                    <p class="text-sm md:text-base text-gray-600 max-w-2xl mx-auto">
+                        从珍稀动物的近距离观察，到精心规划的园区动线与预约系统，为您打造一场沉浸式自然之旅。
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 relative z-10">
+                    <div onclick="window.location.href='animals.html'"
+                        class="text-center group cursor-pointer elevated-card reveal-on-scroll">
+                        <div
+                            class="w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-2xl bg-gradient-to-br from-green-100 via-emerald-50 to-white group-hover:from-emerald-200 group-hover:via-emerald-50 group-hover:to-white transition-all duration-300 shadow-sm">
+                            <svg class="w-8 h-8" style="color: #2E7D32;" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                                </path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2" style="color: #333333;">动物图鉴</h3>
+                        <p class="text-sm" style="color: #666666;">认识300+本土与珍稀动物</p>
+                    </div>
+
+                    <div onclick="window.location.href='map.html'"
+                        class="text-center group cursor-pointer elevated-card reveal-on-scroll"
+                        style="transition-delay: 60ms;">
+                        <div
+                            class="w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 via-green-50 to-white group-hover:from-emerald-200 group-hover:via-emerald-50 group-hover:to-white transition-all duration-300 shadow-sm">
+                            <svg class="w-8 h-8" style="color: #2E7D32;" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7">
+                                </path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2" style="color: #333333;">园区导航</h3>
+                        <p class="text-sm" style="color: #666666;">规划高效游览路线</p>
+                    </div>
+
+                    <div onclick="window.location.href='tickets.html'"
+                        class="text-center group cursor-pointer elevated-card reveal-on-scroll"
+                        style="transition-delay: 120ms;">
+                        <div
+                            class="w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 via-green-50 to-white group-hover:from-emerald-200 group-hover:via-emerald-50 group-hover:to-white transition-all duration-300 shadow-sm">
+                            <svg class="w-8 h-8" style="color: #2E7D32;" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z">
+                                </path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2" style="color: #333333;">在线购票</h3>
+                        <p class="text-sm" style="color: #666666;">免排队快速入园</p>
+                    </div>
+
+                    <div onclick="window.location.href='science.html'"
+                        class="text-center group cursor-pointer elevated-card reveal-on-scroll"
+                        style="transition-delay: 180ms;">
+                        <div
+                            class="w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 via-green-50 to-white group-hover:from-emerald-200 group-hover:via-emerald-50 group-hover:to-white transition-all duration-300 shadow-sm">
+                            <svg class="w-8 h-8" style="color: #2E7D32;" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                                </path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2" style="color: #333333;">科普知识</h3>
+                        <p class="text-sm" style="color: #666666;">解锁动物冷知识</p>
+                    </div>
+
+                    <div onclick="window.location.href='map.html#panda'"
+                        class="text-center group cursor-pointer elevated-card reveal-on-scroll"
+                        style="transition-delay: 240ms;">
+                        <div
+                            class="w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 via-green-50 to-white group-hover:from-emerald-200 group-hover:via-emerald-50 group-hover:to-white transition-all duration-300 shadow-sm">
+                            <svg class="w-8 h-8" style="color: #2E7D32;" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                                </path>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold mb-2" style="color: #333333;">特色场馆</h3>
+                        <p class="text-sm" style="color: #666666;">熊猫馆/海洋馆/狮虎山</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-200" style="background-color: #F5F5F0;">
+        <div class="container mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" style="color: #333333;">园区简介</h4>
+                    <p class="text-sm leading-relaxed" style="color: #666666;">
+                        北京动物园始建于1906年，占地约86公顷，饲养展出各类动物300余种，是集保护、教育、游览于一体的综合性动物园。
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" style="color: #333333;">快速链接</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="index.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">首页</a></li>
+                        <li><a href="animals.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">动物图鉴</a></li>
+                        <li><a href="map.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">园区地图</a></li>
+                        <li><a href="science.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">科普知识</a></li>
+                        <li><a href="tickets.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">购票预约</a></li>
+                        <li><a href="notifications.html" class="hover:text-green-700 transition-colors"
+                                style="color: #666666;">园区通知</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-4" style="color: #333333;">联系我们</h4>
+                    <ul class="space-y-2 text-sm" style="color: #666666;">
+                        <li>地址：西城区西直门外大街137号</li>
+                        <li>地铁：4号线动物园站D口</li>
+                        <li>电话：010-68390274</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-8 border-t border-gray-200 text-center text-sm" style="color: #666666;">
+                <p>&copy; 2025 北京动物园 版权所有 | ICP备案号 | 隐私政策</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/main.js"></script>
+    <script>
+        // 页面加载时更新用户UI状态
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('DOM加载完成，开始初始化用户界面...');
+
+            // 确保在UserAuth加载后再执行UI更新
+            function waitForUserAuth() {
+                if (typeof window.UserAuth !== 'undefined' && window.UserAuth.updateUserUI) {
+                    console.log('UserAuth已就绪，调用统一UI更新方法');
+                    window.UserAuth.updateUserUI();
+                    // 绑定退出按钮事件
+                    bindLogoutButton();
+                } else {
+                    console.log('等待UserAuth加载...');
+                    setTimeout(waitForUserAuth, 50);
+                }
+            }
+
+            waitForUserAuth();
+        });
+
+        // 绑定退出按钮事件
+        function bindLogoutButton() {
+            const logoutButtonMenu = document.querySelector('.logout-button-menu');
+
+            if (logoutButtonMenu) {
+                // 先移除可能已存在的事件监听器，避免重复绑定
+                logoutButtonMenu.removeEventListener('click', handleLogout);
+                // 添加新的事件监听器
+                logoutButtonMenu.addEventListener('click', handleLogout);
+                console.log('已绑定退出按钮事件');
+            }
+        }
+
+        // 处理退出登录
+        function handleLogout(e) {
+            e.preventDefault();
+            if (confirm('确定要退出登录吗？')) {
+                if (window.UserAuth && window.UserAuth.logoutAll) {
+                    window.UserAuth.logoutAll();
+                } else {
+                    // 备用登出逻辑
+                    window.UserAuth.logoutUser();
+                    localStorage.removeItem('isAdmin');
+                    localStorage.removeItem('adminToken');
+                    localStorage.removeItem('adminUser');
+                    localStorage.removeItem('adminId');
+                }
+                showNotification('已成功退出登录', 'success');
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            }
+        }
+
+        // 显示通知消息
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 ${type === 'success' ? 'bg-green-500 text-white' :
+                type === 'error' ? 'bg-red-500 text-white' :
+                    type === 'warning' ? 'bg-yellow-500 text-white' :
+                        'bg-blue-500 text-white'
+                }`;
+            notification.textContent = message;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+
+    <!-- 通知模块脚本 -->
+    <script>
+        // 加载首页通知
+        async function loadHomeNotifications() {
+            try {
+                const response = await fetch('/api/notifications/active/list?limit=1');
+                const result = await response.json();
+
+                if (result.success && result.data.length > 0) {
+                    const notification = result.data[0];
+                    const banner = document.getElementById('notificationBanner');
+                    const badge = document.getElementById('notificationBadge');
+                    const title = document.getElementById('notificationTitle');
+                    const content = document.getElementById('notificationContent');
+
+                    // 设置徽章样式
+                    const badgeStyles = {
+                        urgent: { bg: 'bg-red-100', text: 'text-red-800', label: '⚡ 紧急' },
+                        high: { bg: 'bg-orange-100', text: 'text-orange-800', label: '⚠️ 重要' },
+                        normal: { bg: 'bg-blue-100', text: 'text-blue-800', label: '📢 通知' },
+                        low: { bg: 'bg-gray-100', text: 'text-gray-800', label: 'ℹ️ 提示' }
+                    };
+
+                    const style = badgeStyles[notification.priority] || badgeStyles.normal;
+                    badge.className = `px-2 py-0.5 ${style.bg} ${style.text} rounded text-xs font-medium`;
+                    badge.textContent = style.label;
+
+                    title.textContent = notification.title;
+                    content.textContent = notification.content;
+                    banner.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('加载通知失败:', error);
+            }
+        }
+
+        // 页面加载时获取通知
+        document.addEventListener('DOMContentLoaded', loadHomeNotifications);
+    </script>
+</body>
+
+</html>

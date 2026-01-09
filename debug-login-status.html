@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调试登录状态</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .item { margin: 5px 0; }
+        .true { color: green; font-weight: bold; }
+        .false { color: red; font-weight: bold; }
+        button { margin: 5px; padding: 8px 16px; cursor: pointer; }
+        .clear-btn { background: #ff4444; color: white; border: none; border-radius: 3px; }
+        .refresh-btn { background: #44ff44; color: black; border: none; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>登录状态调试工具</h1>
+
+    <div class="debug-section">
+        <h2>LocalStorage 数据</h2>
+        <div id="localStorageData"></div>
+    </div>
+
+    <div class="debug-section">
+        <h2>登录状态分析</h2>
+        <div id="loginStatusAnalysis"></div>
+    </div>
+
+    <div class="debug-section">
+        <h2>操作</h2>
+        <button class="clear-btn" onclick="clearAllStorage()">清除所有存储</button>
+        <button class="refresh-btn" onclick="refreshDisplay()">刷新显示</button>
+        <button onclick="testLoginDetection()">测试登录检测</button>
+    </div>
+
+    <script>
+        function displayLocalStorage() {
+            const dataDiv = document.getElementById('localStorageData');
+            let html = '';
+
+            const keys = [
+                'authToken', 'userId', 'userName', 'currentUser', 'userToken',
+                'userEmail', 'isAdmin', 'adminToken', 'adminUser', 'adminId',
+                'favorites', 'userPreferences', 'userOrders'
+            ];
+
+            keys.forEach(key => {
+                const value = localStorage.getItem(key);
+                if (value !== null) {
+                    html += `<div class="item"><strong>${key}:</strong> `;
+                    if (key === 'currentUser' && value) {
+                        try {
+                            const userData = JSON.parse(value);
+                            html += `<span class="true">${JSON.stringify(userData, null, 2)}</span>`;
+                        } catch (e) {
+                            html += `<span>${value}</span>`;
+                        }
+                    } else {
+                        html += `<span>${value}</span>`;
+                    }
+                    html += '</div>';
+                }
+            });
+
+            if (html === '') {
+                html = '<div class="item">LocalStorage 为空</div>';
+            }
+
+            dataDiv.innerHTML = html;
+        }
+
+        function analyzeLoginStatus() {
+            const analysisDiv = document.getElementById('loginStatusAnalysis');
+
+            // 模拟主页面的检测逻辑
+            const token = localStorage.getItem('authToken');
+            const userId = localStorage.getItem('userId');
+            const currentUser = localStorage.getItem('currentUser');
+            const userToken = localStorage.getItem('userToken');
+
+            let html = '<h3>根据主页面逻辑分析：</h3>';
+
+            // 主页面使用的检测条件
+            const isLoggedIn = !!(token && currentUser);
+
+            html += `<div class="item">Token 存在: <span class="${!!token}">${!!token}</span></div>`;
+            html += `<div class="item">CurrentUser 存在: <span class="${!!currentUser}">${!!currentUser}</span></div>`;
+            html += `<div class="item">UserId 存在: <span class="${!!userId}">${!!userId}</span></div>`;
+            html += `<div class="item">UserToken 存在: <span class="${!!userToken}">${!!userToken}</span></div>`;
+            html += `<div class="item"><strong>预计登录状态: <span class="${isLoggedIn}">${isLoggedIn}</span></strong></div>`;
+
+            // auth.js 的逻辑
+            html += '<h3>根据 auth.js 逻辑：</h3>';
+            const authLoggedIn = !!(token && currentUser);
+            html += `<div class="item">Auth.js 登录状态: <span class="${authLoggedIn}">${authLoggedIn}</span></div>`;
+
+            analysisDiv.innerHTML = html;
+        }
+
+        function clearAllStorage() {
+            if (confirm('确定要清除所有 localStorage 数据吗？')) {
+                const keys = Object.keys(localStorage);
+                keys.forEach(key => localStorage.removeItem(key));
+                alert('已清除所有存储数据');
+                refreshDisplay();
+            }
+        }
+
+        function refreshDisplay() {
+            displayLocalStorage();
+            analyzeLoginStatus();
+        }
+
+        function testLoginDetection() {
+            // 模拟主页面的更新UI函数
+            const user = window.UserAuth ? window.UserAuth.getCurrentUser() : null;
+            const isAdmin = localStorage.getItem('isAdmin') === 'true';
+
+            alert(`UserAuth.getCurrentUser() 返回: ${user ? JSON.stringify(user) : 'null'}\nisAdmin: ${isAdmin}`);
+        }
+
+        // 页面加载时显示数据
+        window.onload = function() {
+            refreshDisplay();
+
+            // 检查 UserAuth 对象
+            if (window.UserAuth) {
+                console.log('UserAuth 对象已加载:', window.UserAuth);
+            } else {
+                console.log('UserAuth 对象未加载');
+            }
+        };
+    </script>
+
+    <!-- 加载 auth.js 来测试 -->
+    <script src="scripts/auth.js"></script>
+</body>
+</html>

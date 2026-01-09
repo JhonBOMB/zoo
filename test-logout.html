@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试退出功能</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .status-item {
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .present { background-color: #d4edda; color: #155724; }
+        .absent { background-color: #f8d7da; color: #721c24; }
+        button {
+            background-color: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <h1>退出功能测试页面</h1>
+
+    <h2>当前localStorage状态：</h2>
+    <div id="localStorageStatus"></div>
+
+    <h2>当前sessionStorage状态：</h2>
+    <div id="sessionStorageStatus"></div>
+
+    <h2>AuthManager状态：</h2>
+    <div id="authManagerStatus"></div>
+
+    <h2>测试操作：</h2>
+    <button onclick="showStatus()">刷新状态</button>
+    <button onclick="clearAllData()">强制清除所有数据</button>
+    <button onclick="testLogout()">测试退出功能</button>
+    <button onclick="simulateLogin()">模拟登录</button>
+
+    <script src="scripts/main.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script>
+        function showStatus() {
+            console.log('=== 显示当前状态 ===');
+
+            // 检查localStorage
+            const localStorageDiv = document.getElementById('localStorageStatus');
+            const localStorageKeys = [
+                'authToken', 'userId', 'userName', 'currentUser',
+                'userToken', 'userEmail', 'userPhone', 'userData',
+                'userOrders', 'favorites', 'userPreferences',
+                'isAdmin', 'adminToken', 'adminUser', 'adminId'
+            ];
+
+            let localStorageHtml = '';
+            localStorageKeys.forEach(key => {
+                const value = localStorage.getItem(key);
+                const className = value ? 'status-item present' : 'status-item absent';
+                const displayValue = value ? (value.length > 50 ? value.substring(0, 50) + '...' : value) : '未设置';
+                localStorageHtml += `<div class="${className}">${key}: ${displayValue}</div>`;
+            });
+            localStorageDiv.innerHTML = localStorageHtml;
+
+            // 检查sessionStorage
+            const sessionStorageDiv = document.getElementById('sessionStorageStatus');
+            const sessionStorageCount = sessionStorage.length;
+            sessionStorageDiv.innerHTML = `<div class="status-item ${sessionStorageCount > 0 ? 'present' : 'absent'}">SessionStorage包含 ${sessionStorageCount} 个项目</div>`;
+
+            // 检查AuthManager状态
+            const authManagerDiv = document.getElementById('authManagerStatus');
+            if (window.AuthManager) {
+                const isLoggedIn = window.AuthManager.isUserLoggedIn();
+                const currentUser = window.AuthManager.getCurrentUser();
+                authManagerDiv.innerHTML = `
+                    <div class="status-item ${isLoggedIn ? 'present' : 'absent'}">AuthManager.isUserLoggedIn(): ${isLoggedIn}</div>
+                    <div class="status-item ${currentUser ? 'present' : 'absent'}">AuthManager.getCurrentUser(): ${currentUser ? JSON.stringify(currentUser) : 'null'}</div>
+                `;
+            } else {
+                authManagerDiv.innerHTML = '<div class="status-item absent">AuthManager 未加载</div>';
+            }
+        }
+
+        function clearAllData() {
+            console.log('=== 强制清除所有数据 ===');
+
+            // 清除localStorage
+            const keys = Object.keys(localStorage);
+            keys.forEach(key => {
+                console.log(`清除localStorage: ${key}`);
+                localStorage.removeItem(key);
+            });
+
+            // 清除sessionStorage
+            sessionStorage.clear();
+            console.log('已清除sessionStorage');
+
+            // 清除cookies
+            document.cookie.split(";").forEach(function(c) {
+                document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+            });
+            console.log('已清除cookies');
+
+            setTimeout(showStatus, 100);
+        }
+
+        function testLogout() {
+            console.log('=== 测试退出功能 ===');
+
+            if (window.AuthManager && window.AuthManager.logoutAll) {
+                console.log('使用AuthManager.logoutAll()');
+                window.AuthManager.logoutAll();
+                setTimeout(showStatus, 1000);
+            } else {
+                console.log('AuthManager不可用，无法测试');
+                alert('AuthManager不可用');
+            }
+        }
+
+        function simulateLogin() {
+            console.log('=== 模拟登录 ===');
+
+            const testUser = {
+                id: 999,
+                name: '测试用户',
+                email: 'test@example.com',
+                phone: '13800138000',
+                token: 'test_token_' + Date.now()
+            };
+
+            // 手动设置登录数据
+            localStorage.setItem('authToken', testUser.token);
+            localStorage.setItem('userId', testUser.id.toString());
+            localStorage.setItem('userName', testUser.name);
+            localStorage.setItem('currentUser', JSON.stringify(testUser));
+            localStorage.setItem('userToken', testUser.token);
+            localStorage.setItem('userEmail', testUser.email);
+            localStorage.setItem('userPhone', testUser.phone);
+
+            console.log('模拟登录完成');
+            setTimeout(showStatus, 100);
+        }
+
+        // 页面加载时显示状态
+        document.addEventListener('DOMContentLoaded', showStatus);
+    </script>
+</body>
+</html>
